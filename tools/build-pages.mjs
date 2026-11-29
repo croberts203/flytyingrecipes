@@ -22,7 +22,13 @@ async function getData() {
   if (process.argv[2]) return JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
   const h = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
   const q = async (p) => { const r = await fetch(`${SUPABASE_URL}/rest/v1/${p}`, { headers: h }); if (!r.ok) throw new Error(`${p}: ${r.status} ${await r.text()}`); return r.json(); };
-  const flies = await q("flies?is_public=eq.true&select=id,name,fly_type,water_type,hook_sizes,difficulty,description,fishing_tips,imitates,hatch,youtube_url,photo_url,photo_credit,photo_source_url,photo_license_url,creator_name,creator_url,updated_at,cover_photo_path,is_starter,author_id,fly_materials(part,material_text,sort),fly_steps(step_no,instruction,youtube_url,photo_path),fly_species(species_id)&order=id");
+  // The server returns at most 1,000 rows per request, so read the recipes in pages.
+  const flies = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/flies?is_public=eq.true&select=id,name,fly_type,water_type,hook_sizes,difficulty,description,fishing_tips,imitates,hatch,youtube_url,photo_url,photo_credit,photo_source_url,photo_license_url,creator_name,creator_url,updated_at,cover_photo_path,is_starter,author_id,fly_materials(part,material_text,sort),fly_steps(step_no,instruction,youtube_url,photo_path),fly_species(species_id)&order=id`, { headers: { ...h, Range: `${from}-${from + 999}`, "Range-Unit": "items" } });
+    if (!r.ok) throw new Error(`flies: ${r.status} ${await r.text()}`);
+    const page = await r.json(); flies.push(...page); if (page.length < 1000) break;
+  }
   const species = await q("species?select=id,common_name,scientific_name,water_type,group_name,sort_order&order=sort_order");
   return { flies, species };
 }
