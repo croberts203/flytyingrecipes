@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/build-pages.mjs", ".github/workflows/recipe-pages.yml"]
+    paths: ["tools/build-pages.mjs", "flycats.js", ".github/workflows/recipe-pages.yml"]
 permissions:
   contents: write
 concurrency: recipe-pages
@@ -23,5 +23,5 @@ jobs:
         run: |
           git config user.name "fly-bench-bot"
           git config user.email "fly-bench-bot@users.noreply.github.com"
-          git add -A fly fish sitemap.xml robots.txt
+          git add -A fly fish flies sitemap.xml robots.txt
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update public recipe pages" && git push; fi

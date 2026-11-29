@@ -11,6 +11,8 @@ const SUPABASE_KEY = "sb_publishable_ypQ91HrykMCwgI59OCRFYg_MFGOgzi9";
 const FORECAST = "https://fishforecast.net";
 const FC_SP = {1:"redfish",2:"trout",3:"flounder",4:"blackdrum",5:"sheepshead",6:"pompano",7:"whiting",8:"snook",9:"tarpon",10:"cobia",11:"jack",13:"spanish",14:"bluefish",15:"bass",16:"bream",17:"redear",18:"bream",19:"crappie",20:"catfish",21:"rainbow",22:"brown",23:"brook",25:"pike",26:"smallmouth",27:"carp",28:"shad",29:"striper",30:"bonefish",31:"permit"};
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+await import(new URL("../flycats.js", import.meta.url)); // sets globalThis.FlyCats
+const FC = globalThis.FlyCats;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const slug = s => String(s || "").replace(/ \(.+\)/, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -84,7 +86,9 @@ for (const f of flies) { let s = slug(f.name) || `fly-${f.id}`; if (used.has(s))
 for (const s of species) s.slug = slug(s.common_name);
 
 // clean old generated pages so deleted recipes disappear
-for (const d of ["fly", "fish"]) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true });
+for (const f of flies) { f.cat = FC.catOf(f); f.subs = FC.subsOf(f, f.cat); }
+const catUrl = (c, sb) => `/flies/${c}/${sb ? sb + "/" : ""}`;
+for (const d of ["fly", "fish", "flies"]) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true });
 
 const urls = [`${SITE}/fly/`];
 for (const f of flies) {
@@ -110,7 +114,7 @@ for (const f of flies) {
   const body = `<div class="crumbs"><a href="/fly/">Fly recipes</a> › ${esc(f.name)}</div>
 <h1>${esc(f.name)}</h1><p class="meta">${esc([f.fly_type, f.difficulty, f.hook_sizes && `Hooks ${f.hook_sizes}`, { salt: "Saltwater", fresh: "Freshwater", both: "Salt and fresh water" }[f.water_type]].filter(Boolean).join(" · "))}${f.creator_name ? ` · Pattern by ${f.creator_url ? `<a href="${esc(f.creator_url)}" rel="noopener">${esc(f.creator_name)}</a>` : esc(f.creator_name)}` : ""}</p>
 ${p ? `<img class="hero" src="${esc(p.url)}" alt="${esc(f.name)} fly" width="1200" height="675"><p class="credit">${p.credit}</p>` : ""}
-${sp.length ? `<div class="tags">${sp.map(s => `<a class="tag" href="/fish/${s.slug}/">${esc(short(s.common_name))}</a>`).join("")}</div>` : ""}
+${sp.length || f.cat !== "other" ? `<div class="tags">${sp.map(s => `<a class="tag" href="/fish/${s.slug}/">${esc(short(s.common_name))}</a>`).join("")}${f.cat !== "other" ? [`<a class="tag" href="${catUrl(f.cat)}">${esc(FC.label(f.cat))}</a>`, ...f.subs.map(x => `<a class="tag" href="${catUrl(f.cat, x)}">${esc(FC.label(f.cat, x))}</a>`)].join("") : ""}</div>` : ""}
 ${f.description ? `<p>${esc(f.description)}</p>` : ""}${yt}
 ${f.imitates || f.hatch ? `<div class="card"><h2>Hatch &amp; entomology</h2>${f.imitates ? `<p style="margin:0 0 6px"><b>Imitates:</b> ${esc(f.imitates)}</p>` : ""}${f.hatch ? `<p style="margin:0"><b>When:</b> ${esc(f.hatch)}</p>` : ""}</div>` : ""}
 ${f.fishing_tips ? `<div class="card"><h2>How to fish it</h2><p style="margin:0">${esc(f.fishing_tips)}</p></div>` : ""}
@@ -135,11 +139,31 @@ ${fcLink(s)}<div class="grid">${list.map(flyCard).join("")}</div>${cta(null)}`;
   urls.push(canon);
 }
 
+// category and subcategory pages (/flies/<category>/ and /flies/<category>/<subcategory>/)
+const catLinks = [];
+for (const C of FC.CATS) {
+  if (C.k === "other") continue;
+  const list = flies.filter(f => f.cat === C.k); if (!list.length) continue;
+  const subs = C.subs.map(([k, label]) => [k, label, list.filter(f => f.subs.includes(k))]).filter(x => x[2].length);
+  const pageFor = (title, crumbs, items, canonPath, intro, subNav) => {
+    const canon = SITE + canonPath;
+    write(canonPath.slice(1) + "index.html", shell({ title: `${title}: ${items.length} Fly Tying Recipes | Fly Bench`, desc: `${items.length} ${title.toLowerCase()} fly tying recipes: ${items.slice(0, 5).map(f => f.name).join(", ")}${items.length > 5 ? " and more" : ""}. Materials lists and step-by-step instructions.`, canon, img: photo(items.find(photo) || items[0])?.url,
+      body: `<div class="crumbs">${crumbs}</div><h1>${esc(title)}</h1><p class="meta">${intro}</p>${subNav}<div class="grid">${items.map(flyCard).join("")}</div>${cta(null)}`,
+      ld: [{ "@context": "https://schema.org", "@type": "ItemList", name: title, itemListElement: items.map((f, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/fly/${f.slug}/`, name: f.name })) }] }));
+    urls.push(canon);
+  };
+  const nav = subs.length ? `<div class="tags">${subs.map(([k, label, l]) => `<a class="tag" href="${catUrl(C.k, k)}">${esc(label)} (${l.length})</a>`).join("")}</div>` : "";
+  pageFor(C.label, `<a href="/fly/">Fly recipes</a> › ${esc(C.label)}`, list, catUrl(C.k), `${list.length} free ${C.label.toLowerCase()} recipes, each with a materials list and step-by-step instructions.`, nav);
+  for (const [k, label, l] of subs) pageFor(label, `<a href="/fly/">Fly recipes</a> › <a href="${catUrl(C.k)}">${esc(C.label)}</a> › ${esc(label)}`, l, catUrl(C.k, k), `${l.length} ${label.toLowerCase()} in the ${C.label.toLowerCase()} section.`, nav);
+  catLinks.push(`<a class="tag" href="${catUrl(C.k)}">${esc(C.label)} (${list.length})</a>`);
+}
+
 // index
 const salt = flies.filter(f => f.water_type !== "fresh"), fresh = flies.filter(f => f.water_type !== "salt");
 const spLinks = species.filter(s => bySp.get(s.id)?.length).map(s => `<a class="tag" href="/fish/${s.slug}/">${esc(short(s.common_name))}</a>`).join("");
 write("fly/index.html", shell({ title: "Fly Tying Recipes by Species: Materials and Step-by-Step | Fly Bench", desc: `${flies.length} free fly tying recipes sorted by the fish they catch: redfish, seatrout, snook, tarpon, bass, bream and more. Each has a materials list and step-by-step instructions.`, canon: `${SITE}/fly/`, img: `${SITE}/img/flies/merkin-crab.jpg`,
   body: `<h1>Fly tying recipes</h1><p class="meta">${flies.length} free recipes with materials lists and step-by-step instructions, sorted by the fish they catch.</p>
+<h2 style="font-size:1.1rem">Browse by type</h2><div class="tags">${catLinks.join("")}</div>
 <h2 style="font-size:1.1rem">Browse by fish</h2><div class="tags">${spLinks}</div>
 <h2>Saltwater flies</h2><div class="grid">${salt.map(flyCard).join("")}</div><h2>Freshwater flies</h2><div class="grid">${fresh.map(flyCard).join("")}</div>${cta(null)}`,
   ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Fly tying recipes", url: `${SITE}/fly/` }] }));

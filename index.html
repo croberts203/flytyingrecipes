@@ -57,6 +57,8 @@ textarea{min-height:80px;resize:vertical}
 label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:10px 0 4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips.cats .chip{font-weight:700}.chips.subs .chip{font-size:.8rem;padding:5px 11px}.chips.subs .chip:not(.on){background:var(--paper,#f7f3e8)}.chip .n{opacity:.6;font-weight:400;margin-left:4px}
+.cmt{padding:10px 0;border-bottom:1px solid var(--line)}.cmt:last-child{border:0}.cmt .who{font-weight:700;font-size:.85rem}.cmt .when{font-size:.75rem;opacity:.6;margin-left:6px}.cmt p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.cmt .acts{margin-top:4px}.cmt .acts a{font-size:.75rem;margin-right:12px;opacity:.75}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:.85rem;white-space:nowrap;cursor:pointer}
 .chip.on{background:var(--navy);border-color:var(--navy);color:var(--cream);font-weight:700}
 .tag{display:inline-block;font-size:.74rem;font-weight:600;background:var(--cream);color:var(--slate);border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0}
@@ -222,6 +224,7 @@ html.demo header.top .sub::after{content:" \00B7  DEMO";color:var(--sea)}
   <button data-tab="species"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Regs</button>
 </nav>
 
+<script src="flycats.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -262,7 +265,7 @@ const FISH_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const S = {
   user:null, profile:null, tab:"flies",
   species:[], regs:{}, flies:null, inventory:[], catches:null,
-  flyFilter:{species:"", water:"", q:"", canTie:false, mine:false, favs:false, type:"", bug:"", season:"", diff:"", hooks:"", video:false, mats:"", sort:"", almost:false}, favs:new Set(),
+  flyFilter:{cat:"", sub:"", species:"", water:"", q:"", canTie:false, mine:false, favs:false, type:"", bug:"", season:"", diff:"", hooks:"", video:false, mats:"", sort:"", almost:false}, favs:new Set(),
 };
 
 /* ---------------- helpers ---------------- */
@@ -360,7 +363,7 @@ async function loadFlies(){
   const PAGE = 1000; let data = [], error = null;
   for(let from = 0; ; from += PAGE){
     const r = await sb.from("flies")
-      .select("*, fly_species(species_id), fly_materials(*), fly_steps(*), author:profiles!flies_author_profile_fk(display_name)")
+      .select("*, fly_species(species_id), fly_materials(*), fly_steps(*), fly_comments(count), author:profiles!flies_author_profile_fk(display_name)")
       .order("is_starter", { ascending:false }).order("name").order("id")
       .range(from, from + PAGE - 1);
     if(r.error){ error = r.error; break; }
@@ -613,7 +616,7 @@ function openFilters(){
     ${S.user?`<label class="row" style="gap:8px;margin-top:12px"><input type="checkbox" id="xAlmost" ${F.almost?"checked":""} style="width:auto"> Missing just one material</label>`:""}
     <label class="row" style="gap:8px;margin-top:12px"><input type="checkbox" id="xVid" ${F.video?"checked":""} style="width:auto"> Has a tying video</label>
     <div class="row" style="gap:8px;margin-top:16px"><button class="btn alt grow" id="xClear">Clear all</button><button class="btn grow" id="xGo">Show flies</button></div>`);
-  $("#xClear",s).onclick=()=>{ Object.assign(F,{species:"",type:"",bug:"",season:"",diff:"",water:"",hooks:"",video:false,mats:"",sort:"",almost:false}); s.remove(); renderFlies(); };
+  $("#xClear",s).onclick=()=>{ Object.assign(F,{cat:"",sub:"",species:"",type:"",bug:"",season:"",diff:"",water:"",hooks:"",video:false,mats:"",sort:"",almost:false}); s.remove(); renderFlies(); };
   $("#xGo",s).onclick=()=>{ Object.assign(F,{species:$("#xSp",s).value,type:$("#xType",s).value,bug:$("#xBug",s).value,season:$("#xSeason",s).value,diff:$("#xDiff",s).value,water:$("#xWater",s).value,hooks:$("#xHooks",s).value,video:$("#xVid",s).checked,mats:$("#xMats",s).value,sort:$("#xSort",s).value,almost:!!$("#xAlmost",s)?.checked}); s.remove(); renderFlies(); window.scrollTo(0,0); };
 }
 // Hook sizes like "#12–18 dry", "2/0", "#4–10". Bigger hooks have smaller numbers; aught sizes count as big.
@@ -632,7 +635,9 @@ async function renderFlies(){
       <button type="button" class="fishchip ${!F.species?"on":""}" data-sp="" role="option" aria-selected="${!F.species}"><span class="fico all">${FLY_ICON}</span><span>All fish</span></button>
       ${spList.map(s=>`<button type="button" class="fishchip ${String(F.species)===String(s.id)?"on":""}" data-sp="${s.id}" role="option" aria-selected="${String(F.species)===String(s.id)}" title="${esc(s.common_name)}"><span class="fico">${fishSvg(s.common_name)}</span><span>${esc(fishName(s.common_name))}</span></button>`).join("")}
     </div>`;
+  const CI = FlyCats.index(S.flies.filter(f => (!F.water || f.water_type===F.water || f.water_type==="both")));
   let list = S.flies.filter(f => {
+    if(F.cat){ const c = CI.of(f); if(c.c!==F.cat) return false; if(F.sub && !c.s.includes(F.sub)) return false; }
     if(F.species && !(f.fly_species||[]).some(x=>String(x.species_id)===String(F.species))) return false;
     if(F.water && !(f.water_type===F.water || f.water_type==="both")) return false;
     if(F.q && !(`${f.name} ${f.fly_type} ${f.description} ${f.imitates||""} ${f.creator_name||""} ${(f.fly_materials||[]).map(m=>m.material_text).join(" ")}`.toLowerCase().includes(F.q.toLowerCase()))) return false;
@@ -667,17 +672,21 @@ async function renderFlies(){
       <span class="chip ${F.favs?"on":""}" id="ffav">♥ Favorites${S.favs.size?` (${S.favs.size})`:""}</span>
       ${S.user?`<span class="chip ${F.canTie?"on":""}" id="fcan">Can tie now</span><span class="chip ${F.mine?"on":""}" id="fmine">My recipes</span>`:""}
     </div>
+    <div class="chips cats" id="fcats" aria-label="Categories"><span class="chip ${!F.cat?"on":""}" data-cat="">All flies</span>${FlyCats.CATS.filter(c=>CI.counts[c.k]).map(c=>`<span class="chip ${F.cat===c.k?"on":""}" data-cat="${c.k}">${c.label}<span class="n">${CI.counts[c.k].n}</span></span>`).join("")}</div>
+    ${F.cat && (FlyCats.CATS.find(c=>c.k===F.cat)?.subs||[]).some(x=>CI.counts[F.cat]?.subs[x[0]]) ? `<div class="chips subs" id="fsubs"><span class="chip ${!F.sub?"on":""}" data-sub="">All ${esc(FlyCats.label(F.cat).toLowerCase())}</span>${FlyCats.CATS.find(c=>c.k===F.cat).subs.filter(x=>CI.counts[F.cat].subs[x[0]]).map(x=>`<span class="chip ${F.sub===x[0]?"on":""}" data-sub="${x[0]}">${x[1]}<span class="n">${CI.counts[F.cat].subs[x[0]]}</span></span>`).join("")}</div>` : ""}
     ${F.species?forecastLink(speciesById(Number(F.species))):""}
     <p class="small muted">${list.length.toLocaleString()} ${list.length===1?"fly":"flies"}${list.length!==(S.flies||[]).length?` of ${(S.flies||[]).length.toLocaleString()}`:" in the library"}</p>
     <div id="flist">${list.map(flyCard).join("") || (F.favs && !S.favs.size ? emptyNice(FLY_ICON, "No favorites yet", "Tap the heart on any recipe to save it here.", "fClear", "Show all recipes") : emptyNice(FLY_ICON, "No flies match", "Try a different search, or clear the filters to see every recipe.", "fClear", "Clear filters"))}</div>`;
   if($("#fnew")) $("#fnew").onclick=()=>{ F.sort = F.sort==="newest" ? "" : "newest"; renderFlies(); };
   if($("#bnSign")) $("#bnSign").onclick=openAuth;
-  if($("#fClear")) $("#fClear").onclick=()=>{ Object.assign(F,{q:"",species:"",water:"",canTie:false,mine:false,favs:false,type:"",bug:"",season:"",diff:"",hooks:"",video:false,mats:"",sort:"",almost:false}); renderFlies(); };
+  if($("#fClear")) $("#fClear").onclick=()=>{ Object.assign(F,{cat:"",sub:"",q:"",species:"",water:"",canTie:false,mine:false,favs:false,type:"",bug:"",season:"",diff:"",hooks:"",video:false,mats:"",sort:"",almost:false}); renderFlies(); };
   $("#fq").oninput = e => { F.q=e.target.value; clearTimeout(renderFlies.t); renderFlies.t=setTimeout(()=>{ renderFlies().then(()=>{ const i=$("#fq"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }); }, 250); };
   const pick=$("#fsp"); if(pick){ pick.scrollLeft = renderFlies.sl||0;
     const on=pick.querySelector(".fishchip.on"); if(on && !renderFlies.sl && on.dataset.sp) on.scrollIntoView({inline:"center", block:"nearest"});
     pick.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ renderFlies.sl=pick.scrollLeft; F.species=b.dataset.sp; navigator.vibrate?.(8); renderFlies(); }); }
   view.querySelectorAll("[data-w]").forEach(c=>c.onclick=()=>{ F.water=c.dataset.w; renderFlies(); });
+  const cr=$("#fcats"); if(cr){ cr.scrollLeft=renderFlies.cl||0; cr.querySelectorAll("[data-cat]").forEach(c=>c.onclick=()=>{ renderFlies.cl=cr.scrollLeft; renderFlies.sbl=0; F.cat=c.dataset.cat; F.sub=""; renderFlies(); }); }
+  const sr=$("#fsubs"); if(sr){ sr.scrollLeft=renderFlies.sbl||0; sr.querySelectorAll("[data-sub]").forEach(c=>c.onclick=()=>{ renderFlies.cl=cr?.scrollLeft||0; renderFlies.sbl=sr.scrollLeft; F.sub=c.dataset.sub; renderFlies(); }); }
   if($("#fcan")) $("#fcan").onclick=()=>{ F.canTie=!F.canTie; renderFlies(); };
   if($("#fmine")) $("#fmine").onclick=()=>{ F.mine=!F.mine; renderFlies(); };
   if($("#ffav")) $("#ffav").onclick=()=>{ F.favs=!F.favs; renderFlies(); };
@@ -685,6 +694,7 @@ async function renderFlies(){
   view.querySelectorAll("[data-fly]").forEach(el=>el.onclick=()=>openFly(Number(el.dataset.fly)));
   fab("+ Add recipe", ()=>{ if(requireUser()) editFly(); });
 }
+const cmtCount = f => (f.fly_comments && f.fly_comments[0] && f.fly_comments[0].count) || 0;
 function flyCard(f){
   const sp = (f.fly_species||[]).map(x=>speciesById(x.species_id)?.common_name).filter(Boolean);
   const img = flyThumb(f);
@@ -694,7 +704,7 @@ function flyCard(f){
     <div class="body">
       <h3>${esc(f.name)}</h3>
       ${f.creator_name?`<div class="by">by ${esc(f.creator_name)}</div>`:""}
-      ${f.fly_type||f.hook_sizes?`<div class="small muted">${esc(f.fly_type||"")}${f.fly_type&&f.hook_sizes?" · ":""}${f.hook_sizes?esc(f.hook_sizes.split(";")[0]):""}</div>`:""}
+      ${f.fly_type||f.hook_sizes?`<div class="small muted">${esc(f.fly_type||"")}${f.fly_type&&f.hook_sizes?" · ":""}${f.hook_sizes?esc(f.hook_sizes.split(";")[0]):""}${cmtCount(f)?` · 💬 ${cmtCount(f)}`:""}</div>`:""}
       <div>${f.water_type?`<span class="tag ${f.water_type}">${f.water_type==="both"?"salt + fresh":f.water_type}</span>`:""}${sp.slice(0,3).map(n=>`<span class="tag">${esc(n.replace(/ \(.+\)/,""))}</span>`).join("")}${sp.length>3?`<span class="tag">+${sp.length-3}</span>`:""}</div>
     </div></div>`;
 }
@@ -713,7 +723,7 @@ function openFly(id){
     <div class="small muted" style="margin:4px 0 8px">${esc(f.fly_type||"")} · ${esc(f.difficulty||"")} · Hooks ${esc(f.hook_sizes||"—")}<br>${f.is_starter?"Starter pattern":`Shared by ${esc(f.author?.display_name||"a member")}`}</div>
     ${(()=>{ const par=f.variant_of&&S.flies.find(x=>x.id===f.variant_of); const kids=S.flies.filter(x=>x.variant_of===f.id); return `${par?`<p class="small" style="margin:0 0 6px">↳ Variant of <a href="#fly=${par.id}" data-openfly="${par.id}">${esc(par.name)}</a></p>`:""}${kids.length?`<p class="small" style="margin:0 0 6px">Tyers' variants: ${kids.map(k=>`<a href="#fly=${k.id}" data-openfly="${k.id}">${esc(k.name)}</a>`).join(" · ")}</p>`:""}`; })()}
     <button class="btn sm alt" id="mkVar" style="margin:0 0 8px">✎ Make my variant</button>
-    <div>${sp.map(x=>`<span class="tag">${esc(x.common_name)}</span>`).join("")}</div>
+    <div>${sp.map(x=>`<span class="tag">${esc(x.common_name)}</span>`).join("")}${(()=>{ const c=FlyCats.catOf(f); if(c==="other") return ""; return [`<a href="#" class="tag" data-gocat="${c}" data-gosub="">${esc(FlyCats.label(c))}</a>`, ...FlyCats.subsOf(f,c).map(x=>`<a href="#" class="tag" data-gocat="${c}" data-gosub="${x}">${esc(FlyCats.label(c,x))}</a>`)].join(""); })()}</div>
     ${creatorBlock(f)}
     ${f.description?`<p>${esc(f.description)}</p>`:""}
     ${steps.length||S.user?`<div class="row" style="gap:8px;margin:12px 0 4px">${steps.length?`<button class="btn grow" id="tieF">▶ Start tying, step by step</button>`:""}${S.user?`<button class="btn alt${steps.length?"":" grow"}" id="tiedF">✓ I tied this</button>`:""}</div>`:""}
@@ -727,10 +737,13 @@ function openFly(id){
     <div class="card"><h3 style="margin-bottom:10px">Steps</h3>
       <ol class="steps">${steps.map((st,si)=>`<li>${esc(st.instruction)}${st.photo_path?`<img loading="lazy" src="${flyPhotoUrl(st.photo_path)}" alt="Step ${st.step_no}">`:stepDrawing(f,si)}${st.youtube_url?(f.creator_name?`<a class="small" style="display:block;margin-top:6px" href="${esc(ytWatchUrl(st.youtube_url))}" target="_blank" rel="noopener">▶ Watch this step on YouTube</a>`:ytEmbed(st.youtube_url)):""}</li>`).join("") || `<li class="muted">No steps yet.</li>`}</ol>
     </div>
+    <div class="card" id="cmts"><div class="row"><h3 class="grow">Comments</h3><span class="small muted" id="cmtN"></span></div><div id="cmtList"><p class="small muted"><span class="spinner"></span></p></div>
+      ${S.user?`<textarea id="cmtBody" maxlength="1000" placeholder="Tied it? Share a tip, a substitute material, or how it fished." style="min-height:70px;margin-top:8px"></textarea><div class="row" style="margin-top:6px"><span class="small muted grow" id="cmtLeft">1000 left</span><button class="btn sm" id="cmtPost">Post comment</button></div>`:`<p class="small" style="margin:8px 0 0"><a href="#" id="cmtSign">Sign in</a> to comment.</p>`}</div>
     ${(f.tutorial_links||[]).length?`<div class="card"><h3>Watch it tied</h3>${f.tutorial_links.map(l=>`<p style="margin:8px 0 0"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)} ↗</a></p>`).join("")}</div>`:""}
     ${!f.is_starter && !mine ? `<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" id="repF">⚑ Report this recipe</button><span class="grow"></span>${f.author_id?`<button class="btn sm ghost" id="hideF">Hide this member's recipes</button>`:""}</div>`:""}
     <button class="btn alt" style="width:100%" id="closeF">Close</button>`);
   $("#closeF",s).onclick=()=>s.remove();
+  loadComments(f, s);
   if($("#tieF",s)) $("#tieF",s).onclick=()=>tieMode(f);
   if($("#tiedF",s)) $("#tiedF",s).onclick=()=>useMaterials(f,1);
   history.replaceState(null,"",location.pathname+location.search+"#fly="+f.id);
@@ -749,8 +762,37 @@ function openFly(id){
     s.remove(); S.flies=null; toast("Hidden"); renderFlies(); };
   if($("#editF",s)) $("#editF",s).onclick=()=>{ s.remove(); editFly(f); };
   $("#mkVar",s).onclick=()=>{ if(!requireUser()) return; s.remove(); editFly(f, {variant:true}); };
+  s.querySelectorAll("[data-gocat]").forEach(a=>a.onclick=e=>{ e.preventDefault(); s.remove(); Object.assign(S.flyFilter,{cat:a.dataset.gocat, sub:a.dataset.gosub}); renderFlies.cl=0; renderFlies.sbl=0; if(S.tab!=="flies") setTab("flies"); else renderFlies(); window.scrollTo(0,0); });
   s.querySelectorAll("[data-openfly]").forEach(a=>a.onclick=e=>{ e.preventDefault(); s.remove(); openFly(Number(a.dataset.openfly)); });
   if($("#copyNeed",s)) $("#copyNeed",s).onclick=async()=>{ const txt=`${f.name} – need:\n`+needList.map(m=>`• ${m.material_text}`).join("\n"); try{ await navigator.clipboard.writeText(txt); toast("Shopping list copied"); }catch{ sheet(`<h3>Shopping list</h3><textarea style="min-height:180px">${esc(txt)}</textarea>`); } };
+}
+
+/* ---------- Comments on recipes ---------- */
+function timeAgo(t){ const d=(Date.now()-new Date(t))/1000; if(d<60) return "just now"; if(d<3600) return Math.floor(d/60)+" min ago"; if(d<86400) return Math.floor(d/3600)+" h ago"; if(d<86400*30) return Math.floor(d/86400)+" d ago"; return new Date(t).toLocaleDateString(); }
+async function loadComments(f, s){
+  const list=$("#cmtList",s); if(!list) return;
+  const { data, error } = await sb.from("fly_comments").select("id, body, created_at, user_id, hidden, who:profiles(display_name)").eq("fly_id", f.id).order("created_at");
+  if(!s.isConnected) return;
+  if(error){ list.innerHTML=`<p class="small muted">Couldn't load comments.</p>`; return; }
+  const rows=(data||[]).filter(c=>!S.hidden?.has(c.user_id));
+  f.fly_comments=[{count:rows.length}];
+  $("#cmtN",s).textContent = rows.length ? rows.length+(rows.length===1?" comment":" comments") : "";
+  list.innerHTML = rows.map(c=>`<div class="cmt" data-c="${c.id}"><span class="who">${esc(c.who?.display_name||"A member")}</span><span class="when">${timeAgo(c.created_at)}${c.hidden?" · hidden by a moderator":""}</span><p>${esc(c.body)}</p>
+      <div class="acts">${S.user&&c.user_id===S.user.id?`<a href="#" data-cdel="${c.id}">Delete</a>`:""}${S.user&&c.user_id!==S.user.id?`<a href="#" data-crep="${c.id}">Report</a><a href="#" data-chide="${c.user_id}">Hide this member</a>`:""}${S.profile?.is_admin&&c.user_id!==S.user?.id?`<a href="#" data-cmod="${c.id}" data-h="${c.hidden?1:0}">${c.hidden?"Unhide":"Hide comment"}</a>`:""}</div></div>`).join("")
+    || `<p class="small muted" style="margin:4px 0 0">No comments yet. Be the first to share how it tied or fished.</p>`;
+  list.querySelectorAll("[data-cdel]").forEach(a=>a.onclick=async e=>{ e.preventDefault(); if(!confirm("Delete your comment?")) return; const { error } = await sb.from("fly_comments").delete().eq("id", a.dataset.cdel); if(error) return toast("Couldn't delete it."); loadComments(f,s); });
+  list.querySelectorAll("[data-crep]").forEach(a=>a.onclick=async e=>{ e.preventDefault(); const reason=prompt("What's wrong with this comment? (e.g. offensive, spam, unsafe)"); if(!reason||!reason.trim()) return;
+    const { error } = await sb.from("content_reports").insert({ fly_id:f.id, comment_id:Number(a.dataset.crep), reason:reason.trim().slice(0,1000) }); toast(error?"Couldn't send the report.":"Thanks. We'll review this comment.",3500); });
+  list.querySelectorAll("[data-chide]").forEach(a=>a.onclick=async e=>{ e.preventDefault(); if(!confirm("Hide this member's comments and recipes? You can undo this from Account.")) return;
+    const { error } = await sb.from("hidden_authors").insert({ author_id:a.dataset.chide }); if(error && error.code!=="23505") return toast("Couldn't hide this member."); S.hidden.add(a.dataset.chide); loadComments(f,s); });
+  list.querySelectorAll("[data-cmod]").forEach(a=>a.onclick=async e=>{ e.preventDefault(); const { error } = await sb.from("fly_comments").update({ hidden: a.dataset.h!=="1" }).eq("id", a.dataset.cmod); if(error) return toast("Couldn't change it."); loadComments(f,s); });
+  const body=$("#cmtBody",s), post=$("#cmtPost",s);
+  if(body){ body.oninput=()=>{ $("#cmtLeft",s).textContent=(1000-body.value.length)+" left"; };
+    post.onclick=async()=>{ const t=body.value.trim(); if(!t) return body.focus(); post.disabled=true;
+      const { error } = await sb.from("fly_comments").insert({ fly_id:f.id, body:t }); post.disabled=false;
+      if(error) return toast(/Too many/.test(error.message)?error.message:"Couldn't post your comment. Please try again.",3500);
+      body.value=""; $("#cmtLeft",s).textContent="1000 left"; toast("Comment posted"); window.Stats?.event?.("comment"); loadComments(f,s); }; }
+  if($("#cmtSign",s)) $("#cmtSign",s).onclick=e=>{ e.preventDefault(); s.remove(); openAuth(); };
 }
 
 /* ---------- Step-by-step tying mode: one big step per screen, screen stays on ---------- */

@@ -2,8 +2,8 @@
 // The app's own pages and scripts: network first (so fixes show up right away), saved copy when offline.
 // Icons and outside libraries (pinned versions): saved copy first.
 // Account data (Supabase) is never cached here.
-const CACHE = "flybench-v29"; // bump to clear old copies on every phone
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/privacy.html"];
+const CACHE = "flybench-v30"; // bump to clear old copies on every phone
+const SHELL = ["/", "/index.html", "/flycats.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/privacy.html"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
