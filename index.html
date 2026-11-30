@@ -222,6 +222,7 @@ html.demo header.top .sub::after{content:" \00B7  DEMO";color:var(--sea)}
   <button data-tab="inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v6M15 4v6"/></svg>Materials</button>
   <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12c3-4 7-6 11-6 4 0 7 3 9 6-2 3-5 6-9 6-4 0-8-2-11-6z"/><circle cx="16" cy="11" r="1"/><path d="M2 12l-0 0M2 9l3 3-3 3"/></svg>Fish Log</button>
   <button data-tab="species"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Regs</button>
+  <button data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Shop</button>
 </nav>
 
 <script src="flycats.js"></script>
@@ -587,8 +588,34 @@ async function render(){
   if(S.tab==="inventory") return renderInventory();
   if(S.tab==="log") return renderLog();
   if(S.tab==="species") return renderSpecies();
+  if(S.tab==="shop") return renderShop();
 }
 function fab(label, fn){ document.querySelectorAll(".fab").forEach(f=>f.remove()); const b=document.createElement("button"); b.className="btn brass fab"; b.textContent=label; b.onclick=fn; document.body.appendChild(b); }
+
+/* ================= SHOP ================= */
+// Partner fly shops (approved partners). Put each shop's affiliate/referral link or code in `ref` when it arrives.
+const SHOPS = [
+  { name:"Mad River Outfitters", home:"https://www.madriveroutfitters.com/", ref:"",
+    blurb:"Columbus, Ohio fly shop since 1994. Many of the tying videos in Fly Bench are theirs.",
+    links:[["Fly tying materials","https://www.madriveroutfitters.com/product-category/fly-tying-materials/"],["Hooks","https://www.madriveroutfitters.com/product-category/fly-tying-materials/fly-tying-hooks/"],["Tools, vises & kits","https://www.madriveroutfitters.com/product-category/fly-tying-materials/fly-tying-tools-vises-kits-and-benches/"],["Tying videos","https://www.youtube.com/playlist?list=PLQWrNcNbEVXY_UabXm_mTjmSTFQ6RTIHW"]],
+    search:q=>`https://www.madriveroutfitters.com/?s=${encodeURIComponent(q)}&post_type=product` },
+  { name:"Loon Outdoors", home:"https://loonoutdoors.com/", ref:"",
+    blurb:"Fly tying tools, UV resins, floatants and eco-friendly fly fishing gear.",
+    links:[["All fly tying","https://loonoutdoors.com/collections/all-fly-tying"],["Tying tools","https://loonoutdoors.com/collections/tying-tools"],["Floatants","https://loonoutdoors.com/collections/floatants"]],
+    search:q=>`https://loonoutdoors.com/search?q=${encodeURIComponent(q)}` },
+];
+// Adds the shop's referral to a link: a "?key=value" string is appended as a query parameter.
+function shopUrl(sh,u){ if(!sh.ref) return u; try{ const x=new URL(u); new URLSearchParams(sh.ref.replace(/^\?/,"")).forEach((v,k)=>x.searchParams.set(k,v)); return x.toString(); }catch(e){ return u; } }
+function renderShop(){
+  view.innerHTML = `<h2 style="margin:4px 0 6px">Shop</h2><p class="small muted" style="margin:0 0 12px">Materials and tools from our partner fly shops. Links open the shop's own site.</p>
+  <div class="card"><label for="shopQ">Find a material at our partners</label><div class="row" style="gap:8px;margin-top:6px"><input type="search" id="shopQ" class="grow" placeholder="e.g. UV resin, rabbit strip, tungsten beads"></div>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${SHOPS.map((sh,i)=>`<button class="btn sm" data-shs="${i}">Search ${esc(sh.name)}</button>`).join("")}</div></div>
+  ${SHOPS.map(sh=>`<div class="card"><h3 style="margin:0 0 4px"><a href="${esc(shopUrl(sh,sh.home))}" target="_blank" rel="noopener sponsored">${esc(sh.name)} ↗</a></h3>
+    <p class="small" style="margin:0 0 8px">${esc(sh.blurb)}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${sh.links.map(([t,u])=>`<a class="btn sm" href="${esc(u.includes("youtube.com")?u:shopUrl(sh,u))}" target="_blank" rel="noopener sponsored">${esc(t)}</a>`).join("")}</div></div>`).join("")}
+  ${SHOPS.some(sh=>sh.ref)?`<p class="small muted">Fly Bench may earn a small commission on purchases through these links, at no extra cost to you.</p>`:""}`;
+  view.querySelectorAll("[data-shs]").forEach(b=>b.onclick=()=>{ const q=$("#shopQ").value.trim()||"fly tying"; const sh=SHOPS[+b.dataset.shs]; window.open(shopUrl(sh,sh.search(q)),"_blank","noopener"); });
+}
 
 /* ================= FLIES ================= */
 // Search properties derived from each recipe's text, so new recipes are filterable without extra data entry.
