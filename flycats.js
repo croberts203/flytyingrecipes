@@ -10,7 +10,7 @@
       ["midge", "Midges & gnats", /midge|griffith|chironomid|gnat|\bmosquito\b/],
       ["terrestrial", "Hoppers, ants & beetles", /terrestrial|hopper|grasshopper|\bant\b|beetle|cricket|cicada|inchworm|daddy|crane ?fly|bee\b|moth/],
       ["attractor", "Attractors", /attractor|wulff|humpy|royal|trude|chernobyl|madam x|irresistible|renegade|stimulator/],
-      ["stillwater", "Stillwater dries", /stillwater|hopper \(stillwater|bob fly|loch/],
+      ["stillwater", "Stillwater dries", /stillwater|hopper \(stillwater|bob fly|loch|damsel/],
     ] },
     { k: "emerger", label: "Emergers", subs: [
       ["mayfly", "Mayfly emergers", /mayfly|baetis|bwo|pmd|sulphur|\bdun\b|klinkh|ap emerger|rs2|parachute|olive/],
@@ -18,8 +18,8 @@
       ["midge", "Midge emergers", /midge|chironomid|buzzer|shuck/],
     ] },
     { k: "nymph", label: "Nymphs", subs: [
-      ["mayfly", "Mayfly nymphs", /mayfly|pheasant tail|hare'?s ear|baetis|pmd|copper john|prince|flashback|march brown|hendrickson|drake|olive nymph|\bpt\b/],
-      ["stonefly", "Stonefly nymphs", /stonefly|stone fly|stone\b|kaufmann|bitch creek|tungstone|girdle bug|golden stone/],
+      ["mayfly", "Mayfly nymphs", /mayfly|pheasant tail|hare'?s ear|baetis|pmd|copper john|prince|flashback|march brown|hendrickson|drake|olive nymph|\bpt\b|\bhex\b|hexagenia|wiggler/],
+      ["stonefly", "Stonefly nymphs", /stonefly|stone fly|stone\b|kaufmann|bitch creek|tungstone|girdle bug|golden stone|\bsally\b/],
       ["caddis", "Caddis larvae & pupae", /caddis|cased|sedge|larva|pupa|green rock worm/],
       ["midge", "Midges, buzzers & bloodworms", /midge|zebra|chironomid|buzzer|bloodworm|brassie|serendipity|disco/],
       ["scud", "Scuds & sowbugs", /scud|sowbug|sow bug|cress|gammarus|shrimp/],
@@ -30,8 +30,8 @@
     ] },
     { k: "wet", label: "Wet flies", subs: [
       ["softhackle", "Soft hackles & spiders", /soft.?hackle|spider|partridge|snipe|flymph/],
-      ["winged", "Classic winged wets", /winged|bergman|classic|wing\b|quill wing|mallard|teal|coachman|professor|alexandra/],
-      ["loch", "Loch & stillwater wets", /loch|stillwater|bob fly|dabbler|bumble|muddler|kate mclaren|zulu|bibio/],
+      ["winged", "Classic winged wets", /winged|bergman|classic|wing\b|quill wing|mallard|teal|coachman|professor|alexandra|butcher|ibis|governor/],
+      ["loch", "Loch & stillwater wets", /loch|stillwater|bob fly|dabbler|bumble|muddler|kate mclaren|zulu|bibio|pennell/],
       ["palmered", "Palmered wets", /palmer|woolly worm|zulu/],
     ] },
     { k: "streamer", label: "Streamers", subs: [
@@ -40,19 +40,19 @@
       ["leech", "Leeches", /leech|bugger|marabou|thin mint|balanced/],
       ["crayfish", "Crayfish", /crayfish|crawfish|craw\b/],
       ["articulated", "Articulated", /articulated|shank|double deceiver|dungeon/],
-      ["bucktail", "Bucktails & featherwings", /bucktail|featherwing|feather wing|grey ghost|gray ghost|mickey finn|black ghost|streamer \(feather/],
+      ["bucktail", "Bucktails & featherwings", /bucktail|featherwing|feather wing|grey ghost|gray ghost|mickey finn|black ghost|streamer \(feather|matuka|hornberg/],
       ["woollybugger", "Woolly buggers", /woolly bugger|wooly bugger|bugger/],
       ["booby", "Boobies & lures", /booby|blob|fab\b|lure/],
     ] },
     { k: "salt", label: "Saltwater", subs: [
       ["shrimp", "Shrimp", /shrimp|prawn|gotcha|charlie/],
       ["crab", "Crabs", /crab|merkin|raghead/],
-      ["baitfish", "Baitfish", /baitfish|minnow|mullet|anchov|silverside|sardine|pilchard|deceiver|clouser|herring|menhaden|bunker|glass minnow|sand eel|sand lance/],
+      ["baitfish", "Baitfish", /baitfish|minnow|mullet|anchov|silverside|sardine|pilchard|deceiver|clouser|herring|menhaden|bunker|glass minnow|sand eel|sand lance|seaducer/],
       ["topwater", "Poppers & topwater", /popper|topwater|gurgler|slider|crease|diver/],
       ["worm", "Worms & squid", /worm|squid|palolo|cuda|needle/],
       ["tarpon", "Tarpon flies", /tarpon|toad|cockroach|black death/],
       ["flats", "Bonefish & permit", /bonefish|permit|flats|bitters|crazy charlie|gotcha/],
-      ["inshore", "Redfish, snook & trout", /redfish|red drum|snook|seatrout|sea trout|spotted|flounder/],
+      ["inshore", "Redfish, snook & trout", /redfish|red drum|snook|seatrout|sea trout|spotted|flounder|spoon/],
     ] },
     { k: "warm", label: "Bass, panfish & carp", subs: [
       ["topwater", "Poppers & divers", /popper|diver|slider|gurgler|frog|mouse|topwater|bug\b|hair bug|deer hair/],

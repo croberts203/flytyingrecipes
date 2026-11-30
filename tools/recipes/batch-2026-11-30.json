@@ -1,0 +1,1236 @@
+[
+ {
+  "name": "Ballou Special",
+  "fly_type": "Streamer (featherwing)",
+  "water_type": "fresh",
+  "hook_sizes": "#2–#10 (6XL streamer)",
+  "difficulty": "intermediate",
+  "creator_name": "A. S. Ballou",
+  "description": "A Maine smelt streamer from the early 1920s, often credited as the first streamer to use marabou in the wing. A silver tinsel body under a soft white marabou wing topped with peacock herl breathes like a darting smelt.",
+  "fishing_tips": "Troll or strip it near inlets and along shorelines right after ice-out, when landlocked salmon and brook trout chase smelt. Short, quick strips make the marabou pulse.",
+  "imitates": "Smelt and other slim baitfish",
+  "hatch": "Spring ice-out through early summer",
+  "species": [
+   24,
+   23,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Streamer hook, 6XL, #2–#10",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Red or black 6/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Golden pheasant crest feather",
+    "feather"
+   ],
+   [
+    "Body",
+    "Flat silver tinsel",
+    "flash"
+   ],
+   [
+    "Wing",
+    "Two small white marabou plumes",
+    "feather"
+   ],
+   [
+    "Topping",
+    "Six to eight strands of peacock herl",
+    "feather"
+   ],
+   [
+    "Cheeks",
+    "Jungle cock eyes (optional)",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread behind the eye and wrap to the bend.",
+   "Tie in a golden pheasant crest feather curving upward for the tail.",
+   "Tie in flat silver tinsel and wrap a smooth, even body forward, stopping well short of the eye.",
+   "Tie in two white marabou plumes as a wing, reaching just past the bend.",
+   "Lay six to eight strands of peacock herl over the top of the wing.",
+   "Add jungle cock cheeks if you have them.",
+   "Build a neat tapered head, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Babine Special",
+  "fly_type": "Steelhead fly",
+  "water_type": "fresh",
+  "hook_sizes": "#2–#6",
+  "difficulty": "beginner",
+  "description": "A classic British Columbia steelhead fly built from two fluorescent chenille balls separated and fronted by hackle. It reads as a pair of drifting eggs and is still a go-to on the Babine and Skeena rivers.",
+  "fishing_tips": "Swing it slow on a sink tip through tailouts and soft runs, or dead-drift it under an indicator when fish are keyed on spawn.",
+  "imitates": "Salmon eggs",
+  "hatch": "Fall and winter steelhead runs",
+  "species": [
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Salmon/steelhead hook, #2–#6",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Red or black 6/0",
+    "thread"
+   ],
+   [
+    "Rear egg",
+    "Fluorescent orange or pink chenille",
+    "body"
+   ],
+   [
+    "Middle hackle",
+    "Red saddle hackle",
+    "feather"
+   ],
+   [
+    "Front egg",
+    "Fluorescent orange or pink chenille",
+    "body"
+   ],
+   [
+    "Front hackle",
+    "White saddle hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread at the bend.",
+   "Tie in chenille and wrap a tight ball over the rear third of the shank.",
+   "Tie off the chenille, then tie in a red hackle and wrap two or three turns in front of the ball.",
+   "Tie in chenille again and wrap a second ball of the same size in front of the red hackle.",
+   "Tie in a white hackle and wrap three or four turns in front of the second ball.",
+   "Sweep the fibres back, build a small head, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Hawthorn Fly",
+  "fly_type": "Terrestrial",
+  "water_type": "fresh",
+  "hook_sizes": "#10–#12",
+  "difficulty": "beginner",
+  "description": "A traditional British dry fly for the hawthorn fly, a big black land fly with trailing legs that blows onto rivers and lakes in late spring. The knotted pheasant tail legs hanging behind the body are the key trigger.",
+  "fishing_tips": "Watch for clumsy black flies blown onto the water near hedgerows and trees on breezy days. Fish it dry or slightly sunk near the bank.",
+  "imitates": "Hawthorn flies (Bibio marci)",
+  "hatch": "Late April to May",
+  "species": [
+   22,
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Dry fly hook, #10–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Black fine dubbing or black ostrich herl",
+    "dubbing"
+   ],
+   [
+    "Legs",
+    "Two black-dyed pheasant tail fibres, knotted",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Pale grey or white poly yarn, or two light dun hackle tips",
+    "synthetic"
+   ],
+   [
+    "Hackle",
+    "Black cock hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread and wrap to the bend.",
+   "Dub a slim black body over the rear two thirds of the shank.",
+   "Tie in two knotted black pheasant tail fibres so they trail back and down past the bend as legs.",
+   "Tie in the wing flat over the back, angled slightly outward.",
+   "Tie in a black hackle and wrap three or four turns in front of the wing.",
+   "Whip finish and cement."
+  ]
+ },
+ {
+  "name": "Honey Blonde",
+  "fly_type": "Baitfish (saltwater)",
+  "water_type": "both",
+  "hook_sizes": "#2–3/0",
+  "difficulty": "beginner",
+  "creator_name": "Joe Brooks",
+  "description": "One of Joe Brooks' Blonde series of bucktails: a long yellow bucktail tail, a gold tinsel body and a yellow bucktail wing on top. Simple, durable and bright, it works for striped bass, bluefish and inshore Florida species.",
+  "fishing_tips": "Fish it on a fast strip around rips, jetties and bait schools. Yellow and gold shine in stained water and low light.",
+  "imitates": "Baitfish",
+  "hatch": "All year",
+  "species": [
+   29,
+   14,
+   1,
+   8,
+   12
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Saltwater stainless, #2–3/0",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black flat-waxed nylon",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Yellow bucktail, about twice the shank length",
+    "hair"
+   ],
+   [
+    "Body",
+    "Flat gold tinsel or gold braid",
+    "flash"
+   ],
+   [
+    "Wing",
+    "Yellow bucktail",
+    "hair"
+   ]
+  ],
+  "steps": [
+   "Start the thread at the bend and tie in a long bunch of yellow bucktail as the tail.",
+   "Tie in gold tinsel and wrap the body forward to just behind the eye.",
+   "Tie in a second bunch of yellow bucktail on top, reaching to about the middle of the tail.",
+   "Build a smooth head, whip finish and coat the head with cement or epoxy."
+  ]
+ },
+ {
+  "name": "Argentine Blonde",
+  "fly_type": "Baitfish (saltwater)",
+  "water_type": "both",
+  "hook_sizes": "#2–3/0",
+  "difficulty": "beginner",
+  "creator_name": "Joe Brooks",
+  "description": "A Joe Brooks Blonde with a white bucktail tail, a silver tinsel body and a blue bucktail wing. The blue-over-white colors match many silvery baitfish.",
+  "fishing_tips": "Fish it around bait schools, rips and lights at night. Strip fast for bluefish and Spanish mackerel and use a bite tippet.",
+  "imitates": "Silvery baitfish",
+  "hatch": "All year",
+  "species": [
+   29,
+   14,
+   13,
+   12,
+   8
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Saltwater stainless, #2–3/0",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black flat-waxed nylon",
+    "thread"
+   ],
+   [
+    "Tail",
+    "White bucktail, about twice the shank length",
+    "hair"
+   ],
+   [
+    "Body",
+    "Flat silver tinsel or silver braid",
+    "flash"
+   ],
+   [
+    "Wing",
+    "Medium blue bucktail",
+    "hair"
+   ]
+  ],
+  "steps": [
+   "Start the thread at the bend and tie in a long bunch of white bucktail as the tail.",
+   "Tie in silver tinsel and wrap the body forward to just behind the eye.",
+   "Tie in a bunch of blue bucktail on top, reaching to about the middle of the tail.",
+   "Build a smooth head, whip finish and coat the head with cement or epoxy."
+  ]
+ },
+ {
+  "name": "Poult Bloa",
+  "fly_type": "Wet fly (spider)",
+  "water_type": "fresh",
+  "hook_sizes": "#14–#16",
+  "difficulty": "beginner",
+  "description": "A Yorkshire North Country spider with a primrose silk body and a sparse slate-blue hackle from the underwing of a young grouse. It suggests pale olive and pale watery mayflies hatching in the film.",
+  "fishing_tips": "Fish it upstream or across-and-down in riffles during a hatch of small pale mayflies. Keep the hackle sparse so it pulses.",
+  "imitates": "Emerging pale watery and olive mayflies",
+  "hatch": "Spring and summer",
+  "species": [
+   22,
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Wet fly hook, #14–#16",
+    "hook"
+   ],
+   [
+    "Body",
+    "Primrose yellow silk, with an optional light dusting of red squirrel fur",
+    "thread"
+   ],
+   [
+    "Hackle",
+    "Slate-blue underwing covert from a young grouse",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the silk behind the eye and wrap a slim body to just above the barb and back.",
+   "If you like, dust a very thin layer of red squirrel fur on the silk and wrap it over the front half.",
+   "Tie in the hackle by its tip just behind the eye.",
+   "Wrap one and a half to two turns of hackle, sweeping the fibres back.",
+   "Whip finish with the silk, keeping the head small."
+  ]
+ },
+ {
+  "name": "Black Bear Red Butt",
+  "fly_type": "Salmon fly (hairwing)",
+  "water_type": "fresh",
+  "hook_sizes": "#4–#10",
+  "difficulty": "intermediate",
+  "description": "A plain, deadly Atlantic salmon hairwing: a black body with a fluorescent red butt and a black bear hair wing. It is a close cousin of the Black Bear Green Butt and a standard on rivers from Canada to Scotland.",
+  "fishing_tips": "Swing it on a floating line in clear summer water, smaller sizes in low water. Go bigger and on a sink tip when the river is up and cold.",
+  "imitates": "Attractor",
+  "hatch": "Summer and fall salmon runs",
+  "species": [
+   24,
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Black salmon single or double, #4–#10",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 6/0",
+    "thread"
+   ],
+   [
+    "Tag",
+    "Fine oval silver tinsel",
+    "flash"
+   ],
+   [
+    "Butt",
+    "Fluorescent red floss",
+    "body"
+   ],
+   [
+    "Body",
+    "Black floss",
+    "body"
+   ],
+   [
+    "Rib",
+    "Oval silver tinsel",
+    "flash"
+   ],
+   [
+    "Throat",
+    "Black hen hackle",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Black bear hair (or black squirrel tail)",
+    "hair"
+   ]
+  ],
+  "steps": [
+   "Start the thread and tie a short tag of oval silver tinsel just above the barb.",
+   "Tie in fluorescent red floss and wrap a short butt in front of the tag.",
+   "Tie in the oval silver rib, then wrap a smooth black floss body forward.",
+   "Wrap the rib forward in even open turns and tie off.",
+   "Tie in a sparse throat of black hen fibres.",
+   "Tie in a slim wing of black bear hair reaching to the end of the hook.",
+   "Build a small neat head, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Yallerhammer",
+  "fly_type": "Wet fly (palmered)",
+  "water_type": "fresh",
+  "hook_sizes": "#8–#12",
+  "difficulty": "beginner",
+  "description": "A Southern Appalachian mountain fly with a peacock herl body palmered with a split yellow wing feather. It was first tied with yellowhammer (flicker) feathers, which are protected now, so tiers use dyed yellow quills.",
+  "fishing_tips": "Fish it wet in mountain pockets and plunge pools for wild brook and rainbow trout, dead-drifted or twitched.",
+  "imitates": "General attractor",
+  "hatch": "All season",
+  "species": [
+   23,
+   21,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Wet fly hook, #8–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 6/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Peacock herl",
+    "feather"
+   ],
+   [
+    "Hackle",
+    "Yellow-dyed duck or goose wing feather, split down the quill (not real flicker, which is protected)",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread and wrap to the bend.",
+   "Strip the fibres from one side of the yellow feather, or split the quill, and tie it in by the tip at the bend.",
+   "Tie in several peacock herls, twist them with the thread and wrap a full body forward.",
+   "Palmer the split yellow feather forward through the herl in open turns.",
+   "Tie off, build a small head, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Flash Fly",
+  "fly_type": "Salmon fly",
+  "water_type": "fresh",
+  "hook_sizes": "#2–#6",
+  "difficulty": "beginner",
+  "description": "A Pacific Northwest salmon fly made almost entirely of silver flash, with a red hackle collar. Bright and simple, it is a standard for coho and other fresh-run Pacific salmon in rivers and estuaries.",
+  "fishing_tips": "Strip it fast through holding water for coho or swing it through slots. Fish it near the surface on bright days and deeper when light is low.",
+  "imitates": "Attractor",
+  "hatch": "Late summer and fall salmon runs",
+  "species": [
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Salmon/steelhead hook, #2–#6",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Red 6/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Silver Flashabou",
+    "flash"
+   ],
+   [
+    "Body",
+    "Silver Mylar tinsel",
+    "flash"
+   ],
+   [
+    "Wing",
+    "Silver Flashabou",
+    "flash"
+   ],
+   [
+    "Hackle",
+    "Red saddle hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread at the bend and tie in a short tail of silver Flashabou.",
+   "Wrap a smooth silver Mylar body forward.",
+   "Tie in a generous bunch of silver Flashabou on top as the wing, reaching past the bend.",
+   "Tie in a red hackle and wrap a collar of three or four turns.",
+   "Sweep the fibres back, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Gerbubble Bug",
+  "fly_type": "Bass bug",
+  "water_type": "fresh",
+  "hook_sizes": "#2–#6",
+  "difficulty": "advanced",
+  "creator_name": "Tom Loving",
+  "description": "A flat-bodied balsa bass bug from Maryland in the 1920s, with hackles set into slots along its sides so the fibres flutter at rest. It is one of the earliest American bass bugs still tied today.",
+  "fishing_tips": "Cast it tight to cover, let the rings settle, then twitch it so the side hackles shimmer. Long pauses draw the strikes.",
+  "imitates": "Frogs and struggling insects on the surface",
+  "hatch": "Late spring through fall",
+  "species": [
+   15,
+   26,
+   16
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Long-shank bass bug hook, #2–#6",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 3/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Balsa wood, flat and rectangular, with a slot cut along each side",
+    "other"
+   ],
+   [
+    "Tail",
+    "Splayed saddle hackles",
+    "feather"
+   ],
+   [
+    "Side hackles",
+    "Saddle hackles set into the side slots",
+    "feather"
+   ],
+   [
+    "Finish",
+    "Paint and painted eyes",
+    "other"
+   ],
+   [
+    "Glue",
+    "Waterproof cement",
+    "glue"
+   ]
+  ],
+  "steps": [
+   "Shape a flat rectangular balsa body and cut a thin slot along each side.",
+   "Groove the underside, wrap the shank with thread and glue the body on.",
+   "Paint the body and add eyes, letting each coat dry.",
+   "Tie in splayed saddle hackles at the bend as a tail.",
+   "Strip one side of several hackles, set the quills into the side slots with cement so the fibres stand out, and let it cure."
+  ]
+ },
+ {
+  "name": "Pheasant Tail Spinner",
+  "fly_type": "Mayfly (spent spinner)",
+  "water_type": "fresh",
+  "hook_sizes": "#14–#18",
+  "difficulty": "intermediate",
+  "description": "A spent spinner with a pheasant tail body, copper wire rib and flat, spent wings. The reddish-brown body matches many mayfly spinners that fall at dusk.",
+  "fishing_tips": "Fish it in the flat water below riffles during the evening spinner fall. It lies flush in the film, so use a light tippet and follow the fly closely.",
+  "imitates": "Reddish-brown mayfly spinners",
+  "hatch": "Late spring through summer evenings",
+  "species": [
+   22,
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Dry fly hook, #14–#18",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Rust or brown 8/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Split dun hackle fibres or microfibbets",
+    "feather"
+   ],
+   [
+    "Body",
+    "Pheasant tail fibres",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Fine copper wire",
+    "wire"
+   ],
+   [
+    "Wings",
+    "White or light dun poly yarn, tied spent",
+    "synthetic"
+   ],
+   [
+    "Thorax",
+    "Pheasant tail fibres or rusty brown dubbing",
+    "dubbing"
+   ]
+  ],
+  "steps": [
+   "Start the thread and wrap to the bend, building a small bump to split the tail.",
+   "Tie in split tail fibres, longer than the shank.",
+   "Tie in copper wire and three or four pheasant tail fibres by their tips.",
+   "Wrap the fibres forward over two thirds of the shank and counter-wrap the wire to rib it.",
+   "Tie in poly yarn across the shank with figure-eight wraps so the wings lie flat and spent.",
+   "Cover the thorax with the remaining fibres or a little dubbing.",
+   "Trim the wings to body length, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Silver Invicta",
+  "fly_type": "Wet fly",
+  "water_type": "fresh",
+  "hook_sizes": "#8–#14",
+  "difficulty": "intermediate",
+  "description": "The silver-bodied version of the classic Invicta wet fly: flat silver tinsel, a palmered ginger hackle, a blue throat and a hen pheasant wing. It is a favourite loch and sea trout fly.",
+  "fishing_tips": "Fish it on the point or middle dropper on a loch-style team. On rivers, swing it at dusk for sea trout.",
+  "imitates": "Small fry and hatching sedges",
+  "hatch": "Spring through fall",
+  "species": [
+   22,
+   21,
+   24
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Wet fly hook, #8–#14",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Golden pheasant crest feather",
+    "feather"
+   ],
+   [
+    "Body",
+    "Flat silver tinsel",
+    "flash"
+   ],
+   [
+    "Rib",
+    "Fine oval silver tinsel or wire",
+    "flash"
+   ],
+   [
+    "Body hackle",
+    "Light red (ginger) cock hackle, palmered",
+    "feather"
+   ],
+   [
+    "Throat",
+    "Blue jay or dyed blue guinea fowl fibres",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Hen pheasant centre tail slips",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread and tie in a golden pheasant crest tail.",
+   "Tie in the rib, the body hackle and the flat silver tinsel.",
+   "Wrap the tinsel body forward smoothly and tie off.",
+   "Palmer the hackle forward in open turns and rib through it to lock it down.",
+   "Tie in a throat of blue jay or blue guinea fibres.",
+   "Tie in a hen pheasant tail wing low over the body.",
+   "Build a small head, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Baby Doll",
+  "fly_type": "Lure",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#10 longshank",
+  "difficulty": "beginner",
+  "creator_name": "Brian Kench",
+  "description": "A British stillwater lure from the early 1970s made from white nylon baby wool, with strands of the same wool pulled over the back and left as a tail. It is cheap, simple and one of the best fry patterns on reservoirs.",
+  "fishing_tips": "Fish it on a floating or intermediate line around fry-feeding trout in late summer and autumn. Pull it fast or let it hang.",
+  "imitates": "Coarse fish fry",
+  "hatch": "Late summer and autumn",
+  "species": [
+   21,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Longshank lure hook, #6–#10",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 6/0",
+    "thread"
+   ],
+   [
+    "Back and tail",
+    "White nylon baby wool",
+    "yarn"
+   ],
+   [
+    "Body",
+    "White nylon baby wool, wrapped",
+    "yarn"
+   ]
+  ],
+  "steps": [
+   "Start the thread behind the eye and tie in several strands of wool on top, leaving them long to the rear.",
+   "Wrap thread to the bend over the strands.",
+   "Tie in a single strand of wool and wrap a plump, slightly tapered body forward.",
+   "Pull the long strands over the back and tie them down behind the eye.",
+   "Trim the strands at the rear to form a short tail.",
+   "Build a neat black head, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Sweeney Todd",
+  "fly_type": "Lure",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#12 longshank",
+  "difficulty": "beginner",
+  "creator_name": "Richard Walker",
+  "description": "Richard Walker's black lure with a band of fluorescent magenta at the throat, the \"cut throat\" behind the name. A black squirrel tail wing and silver rib complete it.",
+  "fishing_tips": "Fish it on a sinking line on reservoirs and lakes, with a steady or erratic retrieve. It shows well in coloured water.",
+  "imitates": "Attractor",
+  "hatch": "All season",
+  "species": [
+   21,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Longshank lure hook, #6–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 6/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Black floss",
+    "body"
+   ],
+   [
+    "Rib",
+    "Flat or oval silver tinsel",
+    "flash"
+   ],
+   [
+    "Collar",
+    "Fluorescent magenta wool or floss, a short band at the front of the body",
+    "yarn"
+   ],
+   [
+    "Beard",
+    "Crimson hackle fibres",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Black squirrel tail",
+    "hair"
+   ]
+  ],
+  "steps": [
+   "Start the thread and tie in the rib at the bend.",
+   "Wrap a black floss body to about three quarters of the shank, then rib it forward.",
+   "Wrap a short band of fluorescent magenta in front of the floss.",
+   "Tie in a beard of crimson hackle fibres.",
+   "Tie in a black squirrel tail wing reaching just past the bend.",
+   "Build a neat head, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Missionary",
+  "fly_type": "Lure",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#10 longshank",
+  "difficulty": "intermediate",
+  "creator_name": "Dick Shrive",
+  "description": "A British reservoir fry pattern with a white chenille body, a scarlet tail and throat, and a silver mallard or teal flank feather tied flat over the back. The flat wing wobbles on a slow pull.",
+  "fishing_tips": "Fish it on a sinking line and let it sink. Long, slow pulls make the flat wing flutter like a dying fry.",
+  "imitates": "Coarse fish fry",
+  "hatch": "Summer and autumn",
+  "species": [
+   21,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Longshank lure hook, #6–#10",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 6/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Scarlet hackle fibres",
+    "feather"
+   ],
+   [
+    "Body",
+    "White chenille",
+    "body"
+   ],
+   [
+    "Rib",
+    "Flat silver tinsel",
+    "flash"
+   ],
+   [
+    "Throat",
+    "Scarlet hackle fibres",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Silver mallard or teal flank feather, tied flat",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread and tie in a short tail of scarlet hackle fibres.",
+   "Tie in the rib and white chenille.",
+   "Wrap the chenille body forward and rib it with flat silver tinsel.",
+   "Tie in a throat of scarlet hackle fibres.",
+   "Lay a flank feather flat over the back, reaching the end of the tail, and tie it in.",
+   "Build a neat head, whip finish and cement."
+  ]
+ },
+ {
+  "name": "Mother of Epoxy",
+  "fly_type": "Shrimp (saltwater)",
+  "water_type": "salt",
+  "hook_sizes": "#2–#6",
+  "difficulty": "intermediate",
+  "description": "Known as the MOE, this flats fly has a flat, hard belly of epoxy over a small yarn body, with a calf tail wing and bead chain eyes. It lands softly and sinks on an even keel for bonefish and permit.",
+  "fishing_tips": "Lead tailing bonefish or permit, let it settle, then strip short and slow. The flat belly makes it glide down rather than plunge.",
+  "imitates": "Shrimp and small crabs",
+  "hatch": "All year",
+  "species": [
+   30,
+   31,
+   1
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Saltwater stainless, #2–#6",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Tan flat-waxed nylon",
+    "thread"
+   ],
+   [
+    "Eyes",
+    "Bead chain eyes",
+    "eyes"
+   ],
+   [
+    "Tail",
+    "Tan calf tail or craft fur with a few strands of Krystal Flash",
+    "hair"
+   ],
+   [
+    "Body",
+    "Tan yarn",
+    "yarn"
+   ],
+   [
+    "Belly",
+    "Five-minute epoxy",
+    "glue"
+   ],
+   [
+    "Wing",
+    "Tan calf tail",
+    "hair"
+   ]
+  ],
+  "steps": [
+   "Tie bead chain eyes on top of the shank a short way behind the eye.",
+   "Tie in a sparse tail of calf tail with a few strands of flash at the bend.",
+   "Wrap a flat, oval body of yarn between the tail and the eyes.",
+   "Coat the underside of the body with epoxy, shaping it into a smooth flat belly, and turn it until it sets.",
+   "Tie in a sparse calf tail wing behind the eyes so the fly rides point up.",
+   "Whip finish and cement."
+  ]
+ },
+ {
+  "name": "Crowe Beetle",
+  "fly_type": "Terrestrial (beetle)",
+  "water_type": "fresh",
+  "hook_sizes": "#10–#18",
+  "difficulty": "beginner",
+  "creator_name": "John Crowe",
+  "description": "A simple, all-deer-hair beetle: a bundle of black hair is tied at the bend, folded forward to form the back, and a few hairs are pulled out as legs. It floats well and has a beetle's low, dark outline.",
+  "fishing_tips": "Drop it near grassy banks and under trees in summer. A small plop on landing helps.",
+  "imitates": "Beetles",
+  "hatch": "Summer",
+  "species": [
+   22,
+   21,
+   23,
+   16
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Dry fly hook, #10–#18",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Back and legs",
+    "Black-dyed deer hair",
+    "hair"
+   ],
+   [
+    "Glue",
+    "Head cement",
+    "glue"
+   ]
+  ],
+  "steps": [
+   "Start the thread and wrap to the bend.",
+   "Tie in a bundle of black deer hair by the butts at the bend, with the tips extending back past the hook.",
+   "Wrap the thread forward to just behind the eye.",
+   "Pull the hair forward over the top of the shank and tie it down behind the eye to form the shell.",
+   "Pull out three hairs on each side and trim them short as legs.",
+   "Trim the hair ends in front into a small head, whip finish and cement the back."
+  ]
+ },
+ {
+  "name": "Dave's Cricket",
+  "fly_type": "Terrestrial",
+  "water_type": "fresh",
+  "hook_sizes": "#8–#12",
+  "difficulty": "advanced",
+  "creator_name": "Dave Whitlock",
+  "description": "The black version of Dave's Hopper: a black yarn body with trimmed hackle, a black turkey wing, knotted legs and a spun black deer hair head. It matches field crickets falling into late-summer streams.",
+  "fishing_tips": "Slap it down near grassy banks in late summer and fall, then twitch it once. Crickets are around into the first frosts.",
+  "imitates": "Crickets",
+  "hatch": "Late summer and fall",
+  "species": [
+   22,
+   21,
+   26,
+   16
+  ],
+  "mats": [
+   [
+    "Hook",
+    "2XL dry fly or hopper hook, #8–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 3/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Black yarn, with an extended loop at the rear",
+    "yarn"
+   ],
+   [
+    "Body hackle",
+    "Black hackle, palmered and trimmed",
+    "feather"
+   ],
+   [
+    "Underwing",
+    "Black deer hair",
+    "hair"
+   ],
+   [
+    "Wing",
+    "Black-dyed turkey quill section",
+    "feather"
+   ],
+   [
+    "Legs",
+    "Black-dyed knotted pheasant or turkey fibres",
+    "feather"
+   ],
+   [
+    "Head",
+    "Black deer hair, spun and trimmed",
+    "hair"
+   ]
+  ],
+  "steps": [
+   "Start the thread and tie in black yarn with a short loop extending past the bend.",
+   "Tie in a black hackle, wrap the yarn forward over two thirds of the shank, and palmer the hackle through it.",
+   "Trim the hackle short on top and sides.",
+   "Tie in a sparse underwing of black deer hair, then a coated black turkey quill wing over it.",
+   "Tie in a knotted leg on each side.",
+   "Spin black deer hair over the front of the shank and trim it into a blocky cricket head, leaving a collar.",
+   "Whip finish and cement."
+  ]
+ },
+ {
+  "name": "Sand Flea",
+  "fly_type": "Crab (saltwater)",
+  "water_type": "salt",
+  "hook_sizes": "#4–#8",
+  "difficulty": "beginner",
+  "description": "A small, weighted surf fly that copies the sand flea, or mole crab, that pompano and whiting dig out of the wash. It has a bright orange egg sack at the rear and a sand-coloured shell back.",
+  "fishing_tips": "Cast into the trough and let it settle, then crawl it with short strips. Pompano feed in the wash on a rising tide.",
+  "imitates": "Sand fleas (mole crabs)",
+  "hatch": "Spring through fall",
+  "species": [
+   6,
+   7,
+   1,
+   4,
+   31
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Saltwater stainless, #4–#8",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Tan 6/0",
+    "thread"
+   ],
+   [
+    "Weight",
+    "Lead-free wire or small bead chain eyes",
+    "wire"
+   ],
+   [
+    "Egg sack",
+    "Orange egg yarn",
+    "yarn"
+   ],
+   [
+    "Body",
+    "Tan or cream dubbing",
+    "dubbing"
+   ],
+   [
+    "Shell back",
+    "Clear or tan scud back strip",
+    "synthetic"
+   ],
+   [
+    "Rib",
+    "Fine mono",
+    "other"
+   ]
+  ],
+  "steps": [
+   "Wrap a few turns of wire on the shank, or tie small bead chain eyes near the eye.",
+   "At the bend, tie in a small bunch of orange egg yarn and trim it into a short ball.",
+   "Tie in the mono rib and the scud back strip.",
+   "Dub a plump, oval body forward to the eye.",
+   "Pull the shell back over the top and tie it down, then rib through it with the mono.",
+   "Whip finish and cement."
+  ]
+ },
+ {
+  "name": "Fiddler Crab",
+  "fly_type": "Crab (saltwater)",
+  "water_type": "salt",
+  "hook_sizes": "#2–#6",
+  "difficulty": "intermediate",
+  "description": "A weighted crab for tailing redfish and black drum, built Merkin-style with a body of tan yarn, rubber legs and one oversized claw. It lands softly and sinks fast to the bottom.",
+  "fishing_tips": "Cast ahead of tailing redfish and let it drop. When the fish turns, give it one short strip to kick up mud like a crab fleeing.",
+  "imitates": "Fiddler crabs",
+  "hatch": "Spring through fall",
+  "species": [
+   1,
+   4,
+   5
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Saltwater stainless, #2–#6",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Tan flat-waxed nylon",
+    "thread"
+   ],
+   [
+    "Eyes",
+    "Small lead dumbbell eyes",
+    "eyes"
+   ],
+   [
+    "Claw",
+    "Cream craft fur or a pair of grizzly hackles",
+    "synthetic"
+   ],
+   [
+    "Body",
+    "Tan and brown yarn, tied in crossways and trimmed",
+    "yarn"
+   ],
+   [
+    "Legs",
+    "Tan or pumpkin rubber legs",
+    "legs"
+   ],
+   [
+    "Glue",
+    "Head cement",
+    "glue"
+   ]
+  ],
+  "steps": [
+   "Tie the dumbbell eyes on top of the shank just behind the eye so the fly rides point up.",
+   "At the bend, tie in a single oversized claw of craft fur or grizzly hackle.",
+   "Tie short pieces of yarn across the shank with figure-eight wraps, alternating tan and brown, working forward.",
+   "Tie in rubber legs on each side partway along.",
+   "Whip finish behind the eyes, then trim the yarn into a flat, round crab shell.",
+   "Cement the thread wraps."
+  ]
+ },
+ {
+  "name": "Delta Wing Caddis",
+  "fly_type": "Dry fly (caddis)",
+  "water_type": "fresh",
+  "hook_sizes": "#12–#18",
+  "difficulty": "intermediate",
+  "creator_name": "Larry Solomon",
+  "description": "A caddis dry with two hen hackle tips set flat in a delta shape over the body. It sits low like a spent or egg-laying adult and is a good choice for slow, clear water.",
+  "fishing_tips": "Fish it dead drift to sipping trout in the evening or twitch it as a skittering adult. It is effective when caddis lay eggs at dusk.",
+  "imitates": "Adult caddis",
+  "hatch": "Spring through fall",
+  "species": [
+   22,
+   21,
+   23
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Dry fly hook, #12–#18",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Match body colour, 8/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Fine dubbing in olive, tan or grey",
+    "dubbing"
+   ],
+   [
+    "Wings",
+    "Two dun hen hackle tips, set in a delta",
+    "feather"
+   ],
+   [
+    "Hackle",
+    "Dun or brown cock hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread and dub a slim body over the rear two thirds of the shank.",
+   "Tie in one hen hackle tip on each side, lying flat and angled out in a delta.",
+   "Tie in a cock hackle in front of the wings.",
+   "Wrap three or four turns of hackle and tie off.",
+   "Whip finish and cement."
+  ]
+ },
+ {
+  "name": "Cinnamon Ant",
+  "fly_type": "Terrestrial",
+  "water_type": "fresh",
+  "hook_sizes": "#14–#20",
+  "difficulty": "beginner",
+  "description": "A fur ant in cinnamon brown, with two dubbed humps and a few turns of hackle at the waist. Ants are on the water through the summer, and cinnamon ones often draw more takes than black.",
+  "fishing_tips": "Fish it dead drift along banks and under trees in summer, especially on warm, windy days or after a flying ant swarm.",
+  "imitates": "Ants",
+  "hatch": "Summer",
+  "species": [
+   22,
+   21,
+   23,
+   16
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Dry fly hook, #14–#20",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Rust or brown 8/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Cinnamon fine dubbing, two humps",
+    "dubbing"
+   ],
+   [
+    "Hackle",
+    "Ginger or brown cock hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread and dub a round hump over the rear third of the shank.",
+   "Tie in the hackle at the middle and wrap two or three turns.",
+   "Dub a smaller second hump in front of the hackle.",
+   "Whip finish and cement."
+  ]
+ }
+]
