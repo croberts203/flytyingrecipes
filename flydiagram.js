@@ -409,8 +409,36 @@
     const left = Math.min(xb - R - 14, anyTail ? X(0) - tailLen - 12 : 1e9, mats.some((m) => /body|rib|hackle|wingcase/.test(m.comp || "")) ? X(bodyStart) - 150 : 1e9);
     const right = xe + (mats.some((m) => m.comp === "antennae") ? 70 : 26);
     const top = Y - 84, bottom = Y + 2 * R + 26 + (/(tie|catch) in (the )?(wire|tinsel|chenille|hackle|floss|herl|foam)/i.test((fly.fly_steps || []).map((x) => x.instruction).join(" ")) ? 30 : 0);
-    const vw = right - left, vh = bottom - top;
-    const label2 = opts.label === false ? "" : `<text x="${f1(right - 8)}" y="${f1(bottom - 8)}" text-anchor="end" font-size="${f1(vw / 52)}" fill="#8b8173" font-family="system-ui,sans-serif">Drawing · not to scale</text>`;
+    // Thread marker: where the thread hangs at the end of this step (fly_steps.thread_pos, 0 = bend .. 1 = behind the eye).
+    const stepsArr = (fly.fly_steps || []).slice().sort((a, b) => (a.step_no || 0) - (b.step_no || 0));
+    const anyPos = opts.thread !== false && stepsArr.some((x) => typeof x.thread_pos === "number");
+    const curStep = stepsArr[Math.max(0, Math.min(stepIndex, stepsArr.length - 1))] || {};
+    const tp = typeof curStep.thread_pos === "number" ? Math.max(0, Math.min(1, curStep.thread_pos)) : null;
+    const bottom2 = anyPos ? bottom + 86 : bottom;
+    if (anyPos && tp !== null) {
+      const tc = matCol("thread") || "#2a2a2a", by = Y + 2 * R + 46;
+      const tf = typeof curStep.thread_from === "number" && Math.abs(curStep.thread_from - tp) > 0.04 ? Math.max(0, Math.min(1, curStep.thread_from)) : null;
+      const bob = (x, faded) => `<g${faded ? ' opacity=".38"' : ""}>
+<line x1="${f1(x)}" y1="${f1(Y + th)}" x2="${f1(x)}" y2="${f1(by - 4)}" stroke="${tc}" stroke-width="1.6"${faded ? ' stroke-dasharray="3 3"' : ""}/>
+<rect x="${f1(x - 2)}" y="${f1(by - 6)}" width="4" height="16" rx="1.5" fill="#9aa0a6"/>
+<rect x="${f1(x - 9)}" y="${f1(by + 10)}" width="18" height="20" rx="3" fill="${tc}" stroke="#7d8389" stroke-width="1.5"/>
+<path d="M${f1(x - 13)},${f1(by + 8)} h26 M${f1(x - 13)},${f1(by + 32)} h26" stroke="#7d8389" stroke-width="2.5" stroke-linecap="round"/></g>`;
+      const tx = X(tp);
+      let g = `<g class="fd-thread"><rect x="${f1(tx - 3.5)}" y="${f1(Y - th - 1)}" width="7" height="${f1(2 * th + 2)}" rx="2" fill="${tc}" opacity=".9"/>`;
+      if (tf !== null) {
+        const fx = X(tf), dir = tx > fx ? 1 : -1, ay = by + 20;
+        g += `<line x1="${f1(Math.min(fx, tx))}" y1="${f1(Y)}" x2="${f1(Math.max(fx, tx))}" y2="${f1(Y)}" stroke="${tc}" stroke-width="5" stroke-linecap="round" opacity=".55"/>` + bob(fx, true) + `<path d="M${f1(fx + dir * 16)},${f1(ay)} L${f1(tx - dir * 18)},${f1(ay)}" stroke="#d64545" stroke-width="2.2" stroke-dasharray="6 4"/>
+<path d="M${f1(tx - dir * 18)},${f1(ay)} l${-dir * 9},-6 v12 z" fill="#d64545"/>
+<text x="${f1(fx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#8b8173" font-family="system-ui,sans-serif">Start</text>
+<text x="${f1(tx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Stop here</text>`;
+      } else {
+        g += `<text x="${f1(tp > 0.5 ? tx - 20 : tx + 20)}" y="${f1(by + 24)}" text-anchor="${tp > 0.5 ? "end" : "start"}" font-size="15" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Thread here</text>`;
+      }
+      g += bob(tx, false) + `<circle cx="${f1(tx)}" cy="${f1(Y)}" r="${f1(th + 9)}" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+      parts.push(g);
+    }
+    const vw = right - left, vh = bottom2 - top;
+    const label2 = opts.label === false ? "" : `<text x="${f1(right - 8)}" y="${f1(bottom2 - 8)}" text-anchor="end" font-size="${f1(vw / 52)}" fill="#8b8173" font-family="system-ui,sans-serif">Drawing · not to scale</text>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(left)} ${top} ${f1(vw)} ${vh}" role="img" aria-label="Drawing of the fly after step ${stepIndex + 1}" class="flydiagram">
 <defs><filter id="${uid}h" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="3.2" flood-color="#ffb000" flood-opacity=".95"/></filter>
 <linearGradient id="${uid}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9aa0a6"/><stop offset="1" stop-color="#e8e8e8"/></linearGradient></defs>

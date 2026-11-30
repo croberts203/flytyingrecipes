@@ -1,7 +1,7 @@
 // Builds the public, search-engine-friendly recipe pages from the shared recipes in Supabase.
 //   node tools/build-pages.mjs            -> fetches live data (publishable key, public rows only)
 //   node tools/build-pages.mjs data.json  -> uses a saved copy (for testing)
-// Writes: fly/index.html, fly/<slug>/index.html, fish/<slug>/index.html, sitemap.xml, robots.txt
+// Writes: fly/index.html, fly/<slug>/index.html, fish/<slug>/index.html, howto/, sitemap.xml, robots.txt
 import fs from "node:fs";
 import path from "node:path";
 
@@ -25,7 +25,7 @@ async function getData() {
   // The server returns at most 1,000 rows per request, so read the recipes in pages.
   const flies = [];
   for (let from = 0; ; from += 1000) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/flies?is_public=eq.true&select=id,name,fly_type,water_type,hook_sizes,difficulty,description,fishing_tips,imitates,hatch,youtube_url,photo_url,photo_credit,photo_source_url,photo_license_url,creator_name,creator_url,updated_at,cover_photo_path,is_starter,author_id,fly_materials(part,material_text,sort),fly_steps(step_no,instruction,youtube_url,photo_path),fly_species(species_id)&order=id`, { headers: { ...h, Range: `${from}-${from + 999}`, "Range-Unit": "items" } });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/flies?is_public=eq.true&select=id,name,fly_type,water_type,hook_sizes,difficulty,description,fishing_tips,imitates,hatch,youtube_url,photo_url,photo_credit,photo_source_url,photo_license_url,creator_name,creator_url,updated_at,cover_photo_path,is_starter,author_id,fly_materials(part,material_text,sort),fly_steps(step_no,instruction,youtube_url,photo_path,thread_pos,thread_from),fly_species(species_id)&order=id`, { headers: { ...h, Range: `${from}-${from + 999}`, "Range-Unit": "items" } });
     if (!r.ok) throw new Error(`flies: ${r.status} ${await r.text()}`);
     const page = await r.json(); flies.push(...page); if (page.length < 1000) break;
   }
@@ -77,7 +77,7 @@ const shell = ({ title, desc, canon, img, body, ld }) => `<!doctype html><html l
 <style>${CSS}</style>${(ld || []).map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("")}</head><body>
 <header><div class="in"><a class="brand" href="/fly/"><img src="/icon-192.png" alt="">Fly Bench</a><span class="sp"></span><a class="open" href="/">Open the app</a></div></header>
 <main>${body}</main>
-<footer>Fly Bench by <a href="https://www.flytyingrecipes.org">Fly Tying Recipes</a> · <a href="/fly/">All recipes</a> · <a href="/privacy.html">Privacy</a></footer></body></html>`;
+<footer>Fly Bench by <a href="https://www.flytyingrecipes.org">Fly Tying Recipes</a> · <a href="/fly/">All recipes</a> · <a href="/howto/">How-to</a> · <a href="/privacy.html">Privacy</a></footer></body></html>`;
 
 const flyCard = (f) => { const p = photo(f); return `<a class="fly" href="/fly/${f.slug}/"><div class="pic" style="${p ? `background-image:url('${esc(p.url)}')` : ""}"></div><div class="b"><h3>${esc(f.name)}</h3><div class="m">${esc([f.fly_type, f.difficulty].filter(Boolean).join(" · "))}</div></div></a>`; };
 const fcLink = sp => FC_SP[sp.id] ? `<a class="fc" href="${FORECAST}/#bite=${FC_SP[sp.id]}"><div><b>Are ${esc(short(sp.common_name).toLowerCase())} biting near you?</b><span>Tides, weather and the best times to fish on Fish Bite Forecast</span></div><i>›</i></a>` : "";
@@ -173,6 +173,29 @@ write("fly/index.html", shell({ title: "Fly Tying Recipes by Species: Materials 
 <h2 style="font-size:1.1rem">Browse by fish</h2><div class="tags">${spLinks}</div>
 <h2>Saltwater flies</h2><div class="grid">${salt.map(flyCard).join("")}</div><h2>Freshwater flies</h2><div class="grid">${fresh.map(flyCard).join("")}</div>${cta(null)}`,
   ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Fly tying recipes", url: `${SITE}/fly/` }] }));
+
+// ---------- How-to: fly tying techniques (from howto.js, shared with the app's How-to tab) ----------
+await import(new URL("../howto.js", import.meta.url)); // sets globalThis.FB_HOWTO
+const HT = globalThis.FB_HOWTO || [], HTC = globalThis.FB_HOWTO_CATS || [];
+const li = xs => xs.map(x => `<li>${esc(x)}</li>`).join("");
+for (const h of HT) {
+  const canon = `${SITE}/howto/${h.slug}/`;
+  const practice = h.rx ? flies.filter(f => (f.fly_steps || []).some(st => new RegExp(h.rx, "i").test(st.instruction || ""))).slice(0, 12) : [];
+  const vid = h.mro ? `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;margin:14px 0 6px"><iframe src="https://www.youtube-nocookie.com/embed/${esc(h.mro)}" title="${esc(h.mro_title || h.title)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allowfullscreen></iframe></div><p class="meta">Video: <a href="https://www.youtube.com/watch?v=${esc(h.mro)}">${esc(h.mro_title || "Mad River Outfitters")}</a> · Mad River Outfitters, shared with permission</p>` : "";
+  const body = `<p class="meta"><a href="/howto/">How-to</a> › ${esc(h.cat)}</p><h1>${esc(h.title)}</h1><p class="meta">${esc(h.level)}</p><p>${esc(h.summary)}</p>${vid}
+<h2>What you need</h2><ul>${li(h.need)}</ul><h2>Step by step</h2><ol class="steps">${li(h.steps)}</ol><h2>Tips</h2><ul>${li(h.tips)}</ul><h2>Common mistakes</h2><ul>${li(h.mistakes)}</ul>
+${practice.length ? `<h2>Practice it on these flies</h2><div class="grid">${practice.map(flyCard).join("")}</div>` : ""}
+<div class="cta"><div style="flex:1;min-width:220px"><h2>Fly Bench</h2><p>Free fly tying app: ${flies.length} recipes with step drawings, a materials bench and a fish log.</p></div><div><a class="btn" href="/#howto=${h.slug}">Open in the app</a></div></div>`;
+  write(`howto/${h.slug}/index.html`, shell({ title: `${h.title}: Fly Tying Technique, Step by Step | Fly Bench`, desc: h.summary, canon, body,
+    ld: [{ "@context": "https://schema.org", "@type": "HowTo", name: h.title, description: h.summary, tool: h.need.map(n => ({ "@type": "HowToTool", name: n })), step: h.steps.map((t, i) => ({ "@type": "HowToStep", position: i + 1, text: t })), ...(h.mro ? { video: { "@type": "VideoObject", name: h.mro_title || h.title, embedUrl: `https://www.youtube.com/embed/${h.mro}`, thumbnailUrl: `https://i.ytimg.com/vi/${h.mro}/hqdefault.jpg`, uploadDate: "2025-01-01" } } : {}) }] }));
+  urls.push(canon);
+}
+if (HT.length) {
+  write("howto/index.html", shell({ title: "Fly Tying Techniques: Whip Finish, Dumbbell Eyes, Dubbing and More | Fly Bench", desc: `${HT.length} fly tying techniques explained step by step: starting thread, whip finishing by tool and by hand, dumbbell eyes, head cement, dubbing, hackle and more.`, canon: `${SITE}/howto/`,
+    body: `<h1>Fly tying how-to</h1><p class="meta">${HT.length} techniques, step by step, with videos.</p>${HTC.map(c => { const xs = HT.filter(h => h.cat === c); return xs.length ? `<h2>${esc(c)}</h2><ul>${xs.map(h => `<li><a href="/howto/${h.slug}/"><b>${esc(h.title)}</b></a> — ${esc(h.summary)}</li>`).join("")}</ul>` : ""; }).join("")}`,
+    ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Fly tying techniques", url: `${SITE}/howto/` }] }));
+  urls.push(`${SITE}/howto/`);
+}
 
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[`${SITE}/`, ...urls].map(u => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);

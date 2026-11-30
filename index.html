@@ -219,6 +219,7 @@ html.demo header.top .sub::after{content:" \00B7  DEMO";color:var(--sea)}
 <main id="view"></main>
 <nav class="tabs" id="tabs">
   <button data-tab="flies" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20c6-1 10-5 12-12"/><path d="M16 8c2-1 3-3 4-5-2 1-4 2-5 4"/><path d="M8 16c-2-2-3-5-2-9 3 1 5 3 6 6"/><circle cx="17" cy="7" r="1"/></svg>Flies</button>
+  <button data-tab="howto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 7h6M9 11h6"/></svg>How-to</button>
   <button data-tab="inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v6M15 4v6"/></svg>Materials</button>
   <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12c3-4 7-6 11-6 4 0 7 3 9 6-2 3-5 6-9 6-4 0-8-2-11-6z"/><circle cx="16" cy="11" r="1"/><path d="M2 12l-0 0M2 9l3 3-3 3"/></svg>Fish Log</button>
   <button data-tab="species"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Regs</button>
@@ -579,7 +580,7 @@ async function afterAuth(){ await refreshUser(); S.catches=null; await loadInven
 $("#acctBtn").onclick = openAccount;
 
 /* ---------------- tabs ---------------- */
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { S.tab=b.dataset.tab; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); window.scrollTo(0,0); });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if(b.dataset.tab==="howto") S.howto=null; S.tab=b.dataset.tab; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); window.scrollTo(0,0); });
 function setTab(t){ S.tab=t; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===t)); render(); window.scrollTo(0,0); }
 document.querySelectorAll(".fab").forEach(f=>f.remove());
 async function render(){
@@ -589,6 +590,7 @@ async function render(){
   if(S.tab==="log") return renderLog();
   if(S.tab==="species") return renderSpecies();
   if(S.tab==="shop") return renderShop();
+  if(S.tab==="howto") return renderHowto();
 }
 function fab(label, fn){ document.querySelectorAll(".fab").forEach(f=>f.remove()); const b=document.createElement("button"); b.className="btn brass fab"; b.textContent=label; b.onclick=fn; document.body.appendChild(b); }
 
@@ -616,6 +618,37 @@ function renderShop(){
   ${PARTNERS.some(sh=>sh.ref)?`<p class="small muted">Fly Bench may earn a small commission on purchases through these links, at no extra cost to you.</p>`:""}`;
   view.querySelectorAll("[data-shs]").forEach(b=>b.onclick=()=>{ const q=$("#shopQ").value.trim()||"fly tying"; const sh=PARTNERS[+b.dataset.shs]; window.open(partnerUrl(sh,sh.search(q)),"_blank","noopener"); });
 }
+
+/* ================= HOW-TO (techniques) ================= */
+const HOWTO = () => window.FB_HOWTO || [];
+const howtoFor = f => { const t=(f.fly_steps||[]).map(x=>x.instruction).join(" ").toLowerCase(); return HOWTO().filter(h=>h.rx && new RegExp(h.rx,"i").test(t)); };
+function renderHowto(){
+  const H=HOWTO(), cur=S.howto && H.find(h=>h.slug===S.howto);
+  if(cur){
+    const used=(S.flies||[]).filter(f=>cur.rx && (f.fly_steps||[]).some(st=>new RegExp(cur.rx,"i").test(st.instruction||""))).slice(0,12);
+    view.innerHTML=`<button class="btn sm ghost" id="htBack">← All techniques</button>
+    <h2 style="margin:10px 0 4px">${esc(cur.title)}</h2><div class="small muted" style="margin-bottom:8px">${esc(cur.cat)} · ${esc(cur.level)}</div>
+    <p>${esc(cur.summary)}</p>
+    ${cur.mro?`<div class="card">${ytEmbed("https://www.youtube.com/watch?v="+cur.mro)}<p class="small muted" style="margin:6px 0 0">Video: <a href="https://www.youtube.com/watch?v=${esc(cur.mro)}" target="_blank" rel="noopener">${esc(cur.mro_title||"Mad River Outfitters")}</a> · Mad River Outfitters, shared with permission</p></div>`:""}
+    <div class="card"><h3>What you need</h3><ul class="small" style="margin:6px 0 0;padding-left:18px">${cur.need.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="card"><h3 style="margin-bottom:8px">Step by step</h3><ol class="steps">${cur.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
+    <div class="card"><h3>Tips</h3><ul class="small" style="margin:6px 0 0;padding-left:18px">${cur.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="card"><h3>Common mistakes</h3><ul class="small" style="margin:6px 0 0;padding-left:18px">${cur.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    ${used.length?`<div class="card"><h3>Practice it on</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${used.map(f=>`<button class="btn sm alt" data-htfly="${f.id}">${esc(f.name)}</button>`).join("")}</div></div>`:""}`;
+    $("#htBack").onclick=()=>{ S.howto=null; renderHowto(); window.scrollTo(0,0); };
+    view.querySelectorAll("[data-htfly]").forEach(b=>b.onclick=()=>openFly(+b.dataset.htfly));
+    return;
+  }
+  const q=(S.howtoQ||"").toLowerCase();
+  const list=H.filter(h=>!q || (h.title+" "+h.summary+" "+h.cat).toLowerCase().includes(q));
+  view.innerHTML=`<h2 style="margin:4px 0 6px">How-to</h2><p class="small muted" style="margin:0 0 12px">Fly tying techniques, step by step: thread, finishes, eyes, bodies, hackle and more.</p>
+  <input type="search" id="htQ" placeholder="Search techniques, e.g. whip finish" value="${esc(S.howtoQ||"")}" style="margin-bottom:10px">
+  ${(window.FB_HOWTO_CATS||[]).map(c=>{ const xs=list.filter(h=>h.cat===c); return xs.length?`<h3 style="margin:14px 0 6px">${esc(c)}</h3>${xs.map(h=>`<button class="card" data-ht="${h.slug}" style="display:block;width:100%;text-align:left;cursor:pointer"><div class="row"><b class="grow">${esc(h.title)}</b>${h.mro?`<span class="small muted">▶ video</span>`:""}</div><div class="small muted" style="margin-top:4px">${esc(h.summary)}</div></button>`).join("")}`:""; }).join("") || `<p class="muted">No techniques match.</p>`}`;
+  const qi=$("#htQ"); qi.oninput=()=>{ S.howtoQ=qi.value; const pos=qi.selectionStart; renderHowto(); const n=$("#htQ"); n.focus(); n.setSelectionRange(pos,pos); };
+  view.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{ S.howto=b.dataset.ht; renderHowto(); window.scrollTo(0,0); });
+}
+document.addEventListener("click", e=>{ const a=e.target.closest&&e.target.closest("[data-howto]"); if(a){ e.preventDefault(); openHowto(a.dataset.howto); } });
+function openHowto(slug){ S.howto=slug; if(document.querySelector(".sheet")) document.querySelectorAll(".sheet").forEach(x=>x.remove()); setTab("howto"); }
 
 /* ================= FLIES ================= */
 // Search properties derived from each recipe's text, so new recipes are filterable without extra data entry.
@@ -762,7 +795,7 @@ function openFly(id){
       ${needList.length?`<button class="btn sm alt" style="margin-top:10px" id="copyNeed">Copy shopping list (${needList.length})</button>`:""}
     </div>
     <div class="card"><h3 style="margin-bottom:10px">Steps</h3>
-      <ol class="steps">${steps.map((st,si)=>`<li>${esc(st.instruction)}${st.photo_path?`<img loading="lazy" src="${flyPhotoUrl(st.photo_path)}" alt="Step ${st.step_no}">`:stepDrawing(f,si)}${st.youtube_url?(f.creator_name?`<a class="small" style="display:block;margin-top:6px" href="${esc(ytWatchUrl(st.youtube_url))}" target="_blank" rel="noopener">▶ Watch this step on YouTube</a>`:ytEmbed(st.youtube_url)):""}</li>`).join("") || `<li class="muted">No steps yet.</li>`}</ol>
+      <ol class="steps">${steps.map((st,si)=>`<li>${esc(st.instruction)}${st.photo_path?`<img loading="lazy" src="${flyPhotoUrl(st.photo_path)}" alt="Step ${st.step_no}">`:stepDrawing(f,si)}${st.youtube_url?(f.creator_name?`<a class="small" style="display:block;margin-top:6px" href="${esc(ytWatchUrl(st.youtube_url))}" target="_blank" rel="noopener">▶ Watch this step on YouTube</a>`:ytEmbed(st.youtube_url)):""}</li>`).join("") || `<li class="muted">No steps yet.</li>`}</ol>${(()=>{ const hs=howtoFor(f); return hs.length?`<div class="small" style="margin-top:10px"><b>Techniques in this recipe:</b> ${hs.map(h=>`<a href="#" data-howto="${h.slug}" style="margin-right:8px">${esc(h.title)}</a>`).join("")}</div>`:""; })()}
     </div>
     <div class="card" id="cmts"><div class="row"><h3 class="grow">Comments</h3><span class="small muted" id="cmtN"></span></div><div id="cmtList"><p class="small muted"><span class="spinner"></span></p></div>
       ${S.user?`<textarea id="cmtBody" maxlength="1000" placeholder="Tied it? Share a tip, a substitute material, or how it fished." style="min-height:70px;margin-top:8px"></textarea><div class="row" style="margin-top:6px"><span class="small muted grow" id="cmtLeft">1000 left</span><button class="btn sm" id="cmtPost">Post comment</button></div>`:`<p class="small" style="margin:8px 0 0"><a href="#" id="cmtSign">Sign in</a> to comment.</p>`}</div>
@@ -1728,6 +1761,8 @@ sb.auth.onAuthStateChange((evt)=>{ if(evt==="SIGNED_IN"||evt==="SIGNED_OUT") aft
   if(location.hash==="#phonescan"){ history.replaceState(null,"",location.pathname); if(S.user) setTimeout(()=>openScanner(), 300); else { toast("Sign in, then tap 📷 Scan barcode"); openAuth(); } }
   const wantTie = location.hash.startsWith("#tie="), hfly = location.hash.match(/^#(?:fly|tie)=(\d+)/), hfish = (location.hash.match(/^#fish=([a-z0-9-]+)/)||[])[1] || new URLSearchParams(location.search).get("fish");
   if(hfish){ const sp=S.species.find(x=>spSlug(x.common_name)===hfish || FC_SP[x.id]===hfish); if(sp){ S.flyFilter={...S.flyFilter, species:String(sp.id)}; S.tab="flies"; } history.replaceState(null,"",location.pathname); }
+  const hHow=(location.hash.match(/^#howto=([a-z0-9-]+)/)||[])[1] || new URLSearchParams(location.search).get("howto");
+  if(hHow || location.hash==="#howto"){ S.howto=hHow||null; S.tab="howto"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="howto")); history.replaceState(null,"",location.pathname); }
   const wantNew = location.hash==="#new";
   if(wantNew){ history.replaceState(null,"",location.pathname); S.tab="flies"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="flies")); }
   await render();
@@ -1740,6 +1775,7 @@ sb.auth.onAuthStateChange((evt)=>{ if(evt==="SIGNED_IN"||evt==="SIGNED_OUT") aft
 <script src="fish.js"></script>
 <script src="scanner.js"></script>
 <script src="flydiagram.js"></script>
+<script src="howto.js"></script>
 <script src="stats.js"></script>
 <script src="tour.js"></script>
 <script src="fbtips.js"></script>
