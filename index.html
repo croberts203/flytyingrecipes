@@ -594,7 +594,7 @@ function fab(label, fn){ document.querySelectorAll(".fab").forEach(f=>f.remove()
 
 /* ================= SHOP ================= */
 // Partner fly shops (approved partners). Put each shop's affiliate/referral link or code in `ref` when it arrives.
-const SHOPS = [
+const PARTNERS = [
   { name:"Mad River Outfitters", home:"https://www.madriveroutfitters.com/", ref:"",
     blurb:"Columbus, Ohio fly shop since 1994. Many of the tying videos in Fly Bench are theirs.",
     links:[["Fly tying materials","https://www.madriveroutfitters.com/product-category/fly-tying-materials/"],["Hooks","https://www.madriveroutfitters.com/product-category/fly-tying-materials/fly-tying-hooks/"],["Tools, vises & kits","https://www.madriveroutfitters.com/product-category/fly-tying-materials/fly-tying-tools-vises-kits-and-benches/"],["Tying videos","https://www.youtube.com/playlist?list=PLQWrNcNbEVXY_UabXm_mTjmSTFQ6RTIHW"]],
@@ -605,16 +605,16 @@ const SHOPS = [
     search:q=>`https://loonoutdoors.com/search?q=${encodeURIComponent(q)}` },
 ];
 // Adds the shop's referral to a link: a "?key=value" string is appended as a query parameter.
-function shopUrl(sh,u){ if(!sh.ref) return u; try{ const x=new URL(u); new URLSearchParams(sh.ref.replace(/^\?/,"")).forEach((v,k)=>x.searchParams.set(k,v)); return x.toString(); }catch(e){ return u; } }
+function partnerUrl(sh,u){ if(!sh.ref) return u; try{ const x=new URL(u); new URLSearchParams(sh.ref.replace(/^\?/,"")).forEach((v,k)=>x.searchParams.set(k,v)); return x.toString(); }catch(e){ return u; } }
 function renderShop(){
   view.innerHTML = `<h2 style="margin:4px 0 6px">Shop</h2><p class="small muted" style="margin:0 0 12px">Materials and tools from our partner fly shops. Links open the shop's own site.</p>
   <div class="card"><label for="shopQ">Find a material at our partners</label><div class="row" style="gap:8px;margin-top:6px"><input type="search" id="shopQ" class="grow" placeholder="e.g. UV resin, rabbit strip, tungsten beads"></div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${SHOPS.map((sh,i)=>`<button class="btn sm" data-shs="${i}">Search ${esc(sh.name)}</button>`).join("")}</div></div>
-  ${SHOPS.map(sh=>`<div class="card"><h3 style="margin:0 0 4px"><a href="${esc(shopUrl(sh,sh.home))}" target="_blank" rel="noopener sponsored">${esc(sh.name)} ↗</a></h3>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${PARTNERS.map((sh,i)=>`<button class="btn sm" data-shs="${i}">Search ${esc(sh.name)}</button>`).join("")}</div></div>
+  ${PARTNERS.map(sh=>`<div class="card"><h3 style="margin:0 0 4px"><a href="${esc(partnerUrl(sh,sh.home))}" target="_blank" rel="noopener sponsored">${esc(sh.name)} ↗</a></h3>
     <p class="small" style="margin:0 0 8px">${esc(sh.blurb)}</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap">${sh.links.map(([t,u])=>`<a class="btn sm" href="${esc(u.includes("youtube.com")?u:shopUrl(sh,u))}" target="_blank" rel="noopener sponsored">${esc(t)}</a>`).join("")}</div></div>`).join("")}
-  ${SHOPS.some(sh=>sh.ref)?`<p class="small muted">Fly Bench may earn a small commission on purchases through these links, at no extra cost to you.</p>`:""}`;
-  view.querySelectorAll("[data-shs]").forEach(b=>b.onclick=()=>{ const q=$("#shopQ").value.trim()||"fly tying"; const sh=SHOPS[+b.dataset.shs]; window.open(shopUrl(sh,sh.search(q)),"_blank","noopener"); });
+    <div class="row" style="gap:8px;flex-wrap:wrap">${sh.links.map(([t,u])=>`<a class="btn sm" href="${esc(u.includes("youtube.com")?u:partnerUrl(sh,u))}" target="_blank" rel="noopener sponsored">${esc(t)}</a>`).join("")}</div></div>`).join("")}
+  ${PARTNERS.some(sh=>sh.ref)?`<p class="small muted">Fly Bench may earn a small commission on purchases through these links, at no extra cost to you.</p>`:""}`;
+  view.querySelectorAll("[data-shs]").forEach(b=>b.onclick=()=>{ const q=$("#shopQ").value.trim()||"fly tying"; const sh=PARTNERS[+b.dataset.shs]; window.open(partnerUrl(sh,sh.search(q)),"_blank","noopener"); });
 }
 
 /* ================= FLIES ================= */
@@ -1039,6 +1039,8 @@ function openSubscribe(){
 const SHOPS = {
   google: { name:"Lowest price across stores (Google Shopping, cheapest first)", url:q=>`https://www.google.com/search?tbm=shop&tbs=p_ord:p&q=${encodeURIComponent(q)}` },
   amazon: { name:"Amazon (cheapest first)", url:q=>`https://www.amazon.com/s?k=${encodeURIComponent(q)}&s=price-asc-rank` },
+  mro:    { name:"Mad River Outfitters (partner shop)", url:q=>`https://www.madriveroutfitters.com/?s=${encodeURIComponent(q)}&post_type=product` },
+  loon:   { name:"Loon Outdoors (partner shop)", url:q=>`https://loonoutdoors.com/search?q=${encodeURIComponent(q)}` },
   ebay:   { name:"eBay (cheapest incl. shipping)", url:q=>`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&_sop=15` },
 };
 const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch{ return d; } };
