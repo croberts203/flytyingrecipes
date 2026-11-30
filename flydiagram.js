@@ -382,12 +382,13 @@
 
     // eyes and bead (front)
     if (has("eyes")) {
+      const eT = s.streamer || /salt/.test(String(fly.fly_type || "").toLowerCase()) ? 0.72 : 0.87;
       const m = txt("eyes");
       const g = /stick|3d|holo|doll|tape/.test(m)
         ? `<circle cx="${X(0.86)}" cy="${Y - 3}" r="7" fill="#f2d33b" stroke="#222"/><circle cx="${X(0.865)}" cy="${Y - 3}" r="3.2" fill="#111"/>`
         : /chain/.test(m)
-          ? `<circle cx="${X(0.87)}" cy="${Y - 11}" r="8.5" fill="${col("eyes")}" stroke="#555"/><circle cx="${X(0.87) + 5}" cy="${Y - 8}" r="7.5" fill="${col("eyes")}" stroke="#555"/><circle cx="${X(0.87) - 2}" cy="${Y - 14}" r="2.5" fill="#fff" opacity=".7"/>`
-          : `<rect x="${X(0.87) - 3}" y="${Y - 17}" width="6" height="12" fill="#777"/><circle cx="${X(0.87)}" cy="${Y - 19}" r="8.5" fill="${col("eyes")}" stroke="#555"/><circle cx="${X(0.87)}" cy="${Y - 19}" r="4" fill="${/red|yellow/.test(m) ? col("eyes") : "#c0302e"}" opacity=".85"/>`;
+          ? `<circle cx="${X(eT)}" cy="${Y - 11}" r="8.5" fill="${col("eyes")}" stroke="#555"/><circle cx="${X(eT) + 5}" cy="${Y - 8}" r="7.5" fill="${col("eyes")}" stroke="#555"/><circle cx="${X(eT) - 2}" cy="${Y - 14}" r="2.5" fill="#fff" opacity=".7"/>`
+          : `<rect x="${X(eT) - 3}" y="${Y - 17}" width="6" height="12" fill="#777"/><circle cx="${X(eT)}" cy="${Y - 19}" r="8.5" fill="${col("eyes")}" stroke="#555"/><circle cx="${X(eT)}" cy="${Y - 19}" r="4" fill="${/red|yellow/.test(m) ? col("eyes") : "#c0302e"}" opacity=".85"/>`;
       parts.push(glow("eyes", g));
     }
     if (has("head")) {
@@ -414,9 +415,9 @@
     const anyPos = opts.thread !== false && stepsArr.some((x) => typeof x.thread_pos === "number");
     const curStep = stepsArr[Math.max(0, Math.min(stepIndex, stepsArr.length - 1))] || {};
     const tp = typeof curStep.thread_pos === "number" ? Math.max(0, Math.min(1, curStep.thread_pos)) : null;
-    const bottom2 = anyPos ? bottom + 86 : bottom;
+    const bottom2 = anyPos ? bottom + 108 : bottom;
     if (anyPos && tp !== null) {
-      const tc = matCol("thread") || "#2a2a2a", by = Y + 2 * R + 46;
+      const tc0 = matCol("thread") || "#2a2a2a", tc = light(tc0) ? "#6b7280" : tc0, by = Y + 2 * R + 46;
       const tf = typeof curStep.thread_from === "number" && Math.abs(curStep.thread_from - tp) > 0.04 ? Math.max(0, Math.min(1, curStep.thread_from)) : null;
       const bob = (x, faded) => `<g${faded ? ' opacity=".38"' : ""}>
 <line x1="${f1(x)}" y1="${f1(Y + th)}" x2="${f1(x)}" y2="${f1(by - 4)}" stroke="${tc}" stroke-width="1.6"${faded ? ' stroke-dasharray="3 3"' : ""}/>
@@ -429,8 +430,8 @@
         const fx = X(tf), dir = tx > fx ? 1 : -1, ay = by + 20;
         g += `<line x1="${f1(Math.min(fx, tx))}" y1="${f1(Y)}" x2="${f1(Math.max(fx, tx))}" y2="${f1(Y)}" stroke="${tc}" stroke-width="5" stroke-linecap="round" opacity=".55"/>` + bob(fx, true) + `<path d="M${f1(fx + dir * 16)},${f1(ay)} L${f1(tx - dir * 18)},${f1(ay)}" stroke="#d64545" stroke-width="2.2" stroke-dasharray="6 4"/>
 <path d="M${f1(tx - dir * 18)},${f1(ay)} l${-dir * 9},-6 v12 z" fill="#d64545"/>
-<text x="${f1(fx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#8b8173" font-family="system-ui,sans-serif">Start</text>
-<text x="${f1(tx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Stop here</text>`;
+${Math.abs(fx - tx) > 80 ? `<text x="${f1(fx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#8b8173" font-family="system-ui,sans-serif">Start</text>
+<text x="${f1(tx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Stop here</text>` : `<text x="${f1(Math.min((fx + tx) / 2, right - 30))}" y="${f1(by + 52)}" text-anchor="${(fx + tx) / 2 > right - 90 ? "end" : "middle"}" font-size="14" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Start → stop here</text>`}`;
       } else {
         g += `<text x="${f1(tp > 0.5 ? tx - 20 : tx + 20)}" y="${f1(by + 24)}" text-anchor="${tp > 0.5 ? "end" : "start"}" font-size="15" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Thread here</text>`;
       }
