@@ -561,14 +561,19 @@ function openAccount(){
     <label>Display name</label><input type="text" id="dn" value="${esc(S.profile?.display_name||"")}">
     <div class="row" style="margin-top:12px"><button class="btn" id="saveDn">Save</button><button class="btn alt" id="out">Sign out</button></div>
     <p class="small muted" id="aiLeft"></p>
+    <div class="card" style="margin:12px 0 0;display:flex;gap:10px;align-items:center"><div class="grow"><b>Hatch Match Pro</b><div class="small muted" id="proLine">Unlimited bug photo IDs and flies tuned to today's water.</div></div><button class="btn sm brass" id="proBtn">See Pro</button></div>
     <label class="row" style="gap:8px;align-items:flex-start;margin-top:10px;font-weight:400"><input type="checkbox" id="nlToggle" style="width:auto;margin-top:3px" disabled><span class="small">Weekly email: one fly tying tip, technique or pattern a week from the Fly Tying Recipes blog.</span></label>
     ${S.profile?.is_admin?`<button class="btn brass" id="statsBtn" style="width:100%;margin-top:14px">📊 App stats &amp; invite links</button>`:""}
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
     <p class="small"><a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a>${S.hidden?.size?` · <a href="#" id="unhide">Show hidden members (${S.hidden.size})</a>`:""}</p>
     <button class="btn danger" id="delAcct" style="width:100%">Delete my account</button>
-    <p class="small muted" style="margin-top:6px">Permanently deletes your login, recipes, materials inventory and fish log — and your Fish Bite Forecast data, which shares this account.</p>`);
+    <p class="small muted" style="margin-top:6px">Permanently deletes your login, recipes, materials inventory and fish log — and your Fish Bite Forecast data, which shares this account. It does not cancel a Hatch Match Pro subscription: cancel that first under Hatch Match Pro → Manage subscription.</p>`);
   sb.from("ai_usage").select("count").eq("day", new Date().toISOString().slice(0,10)).maybeSingle().then(({data})=>{ $("#aiLeft",s).textContent = `Photo IDs used today: ${data?.count||0} of 20`; });
   if($("#statsBtn",s)) $("#statsBtn",s).onclick=()=>{ s.remove(); openStats(); };
+  if(window.TTBilling){ if(!TTBilling._init){ TTBilling._init=true; TTBilling.init({ sb, user:S.user, requireUser:openAuth, toast }); }
+    let off=null; const paint=()=>{ if(!s.isConnected){ off?.(); return; } const st=TTBilling.state, l=$("#proLine",s), b=$("#proBtn",s); if(st.pro){ l.textContent=`Active${st.expiresAt?` · ${st.willRenew===false?"ends":"renews"} ${new Date(st.expiresAt).toLocaleDateString()}`:""}`; b.textContent="Manage"; } };
+    paint(); off=TTBilling.on(paint);
+    $("#proBtn",s).onclick=()=>{ s.remove(); setTab("hatch"); setTimeout(()=>HATCH?.paywall(TTBilling.state.pro?"manage":"manual"),400); }; }
   $("#saveDn",s).onclick = async()=>{ await sb.from("profiles").update({display_name:$("#dn",s).value.trim()}).eq("id",S.user.id); await refreshUser(); s.remove(); toast("Saved"); };
   sb.rpc("my_newsletter").then(({data})=>{ const c=$("#nlToggle",s); if(c){ c.checked=!!data; c.disabled=false; } });
   $("#nlToggle",s).onchange = async e=>{ const on=e.target.checked; e.target.disabled=true; const { error } = await sb.rpc("set_newsletter", { p_on:on }); e.target.disabled=false; if(error){ e.target.checked=!on; return toast("Couldn't change your email setting"); } toast(on?"You're on the weekly email":"You won't get the weekly email"); };
@@ -582,7 +587,7 @@ function openAccount(){
     catch(err){ toast(err.message||"Delete failed", 4000); b.disabled=false; b.textContent="Delete my account"; }
   };
 }
-async function afterAuth(){ await refreshUser(); HATCH?.setUser(S.user); S.catches=null; await loadInventory(); render(); if(S.pendingNew && S.user){ S.pendingNew=false; editFly(); } if(S.pendingAccount && S.user){ S.pendingAccount=false; openAccount(); } }
+async function afterAuth(){ await refreshUser(); HATCH?.setUser(S.user); if(window.TTBilling?._init) TTBilling.setUser(S.user); S.catches=null; await loadInventory(); render(); if(S.pendingNew && S.user){ S.pendingNew=false; editFly(); } if(S.pendingAccount && S.user){ S.pendingAccount=false; openAccount(); } }
 $("#acctBtn").onclick = openAccount;
 
 /* ---------------- tabs ---------------- */
@@ -611,7 +616,8 @@ async function renderHatch(){
   const root=$("#hatchRoot");
   if(!HATCH){
     const { mountHatchMatch } = await import("/hatchmatch/hatchmatch.js");
-    HATCH = mountHatchMatch(root, { sb, user:S.user, embedded:true, toast, requireUser,
+    if(window.TTBilling && !TTBilling._init){ TTBilling._init=true; TTBilling.init({ sb, user:S.user, requireUser:openAuth, toast }); }
+    HATCH = mountHatchMatch(root, { sb, user:S.user, embedded:true, toast, requireUser, billing:window.TTBilling,
       openFly: async id => { if(!S.flies) await loadFlies(); openFly(id); } });
   } else HATCH.attach(root);
 }
@@ -1809,6 +1815,7 @@ sb.auth.onAuthStateChange((evt)=>{ if(evt==="SIGNED_IN"||evt==="SIGNED_OUT") aft
 <script src="flydiagram.js"></script>
 <script src="howto.js"></script>
 <script src="/hatchmatch/data.js"></script>
+<script src="/billing.js"></script>
 <script src="stats.js"></script>
 <script src="tour.js"></script>
 <script src="fbtips.js"></script>

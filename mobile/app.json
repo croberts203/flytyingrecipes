@@ -30,7 +30,8 @@
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "com.android.vending.BILLING"
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
@@ -66,6 +67,11 @@
     "extra": {
       "eas": {
         "projectId": "955eeaa0-681e-4a9e-94df-84493997820d"
+      },
+      "revenuecat": {
+        "iosKey": "",
+        "androidKey": "",
+        "_note": "RevenueCat public SDK keys (appl_... and goog_...). Hatch Match Pro purchases stay off until these are filled in."
       }
     }
   }

@@ -40,6 +40,10 @@ export function mountHatchMatch(el, opts = {}) {
     cond: { sky: "", airF: null, wind: null, rain48: null, clarity: store.get("clarity", "clear"), flow: store.get("flow", "normal"), waterF: null, light: "", auto: false, loading: false },
   };
   let canvasImg = null;
+  const B = opts.billing || null;
+  const locked = () => !S.pro && !!(S.sb || B);
+  S.pro = !!B?.state.pro; S.freeLeft = B?.state.freeLeft ?? null; S.paywall = null; S.plan = "annual";
+  B?.on((st) => { S.pro = !!st.pro; S.freeLeft = st.freeLeft ?? null; if (el.isConnected) render(); });
   setTimeout(() => { if (!S.cond.light) { S.cond.light = lightGuess(); render(); } }, 0);
 
   const set = (patch) => { Object.assign(S, patch); render(); };
@@ -122,6 +126,7 @@ export function mountHatchMatch(el, opts = {}) {
   }
   async function clarityFromPhoto(file) {
     if (!file) return;
+    if (locked()) return paywall("clarity");
     if (!S.sb) { S.cond.clarQ = true; return toast("Water photo reading works in the live app. Answer the question below instead."); }
     if (!S.user) { if (opts.requireUser) return opts.requireUser(); S.view = "account"; return toast("Sign in to read water from a photo."); }
     S.cond.clarBusy = true; render();
@@ -177,7 +182,8 @@ export function mountHatchMatch(el, opts = {}) {
       <p class="lbl">Light</p><div class="chips">${LIGHT.map(([v, n]) => `<button class="chip ${c.light === v ? "on" : ""}" data-cond="light" data-val="${v}" data-ulight="1">${n}</button>`).join("")}</div>
       <p class="lbl">Water clarity</p><div class="chips">${chips(CLARITY, "clarity", true)}</div>
       <div class="row wrap gap clar">
-        <label class="btn alt sm file">${c.clarBusy ? "Reading the water…" : "Not sure? Photo the water and light"}<input type="file" accept="image/*" capture="environment" id="hm-clarphoto" ${c.clarBusy ? "disabled" : ""}></label>
+        ${!locked() ? `<label class="btn alt sm file">${c.clarBusy ? "Reading the water…" : "Not sure? Photo the water and light"}<input type="file" accept="image/*" capture="environment" id="hm-clarphoto" ${c.clarBusy ? "disabled" : ""}></label>`
+          : `<button class="btn alt sm" data-pay="clarity">Not sure? Photo the water and light <span class="pro">Pro</span></button>`}
         <button class="btn ghost sm" id="hm-clarq">Or answer one question</button></div>
       ${c.clarNote ? `<p class="small">${esc(c.clarNote)}</p>` : ""}
       ${c.clarQ ? `<div class="clarq"><p class="small"><b>Wade to your knees. How far down can you see your boots or the bottom?</b></p><div class="chips">${[["clear", "3 ft or more"], ["slight", "1 to 3 ft"], ["stained", "6 to 12 in"], ["muddy", "Under 6 in"]].map(([v, n]) => `<button class="chip" data-clarans="${v}">${n}</button>`).join("")}</div></div>` : ""}
@@ -189,6 +195,11 @@ export function mountHatchMatch(el, opts = {}) {
   function condResult(h) {
     const a = condAdvice();
     if (!S.cond.sky && !S.cond.light && S.cond.clarity === "clear" && S.cond.flow === "normal" && S.cond.waterF == null) return `<p class="small muted">Set today's conditions above to adjust the size, color and flies for the weather and water.</p>`;
+    if (locked()) {
+      const n = (a.steps ? 1 : 0) + a.color.length + a.notes.length + a.picks.length + (a.warn ? 1 : 0);
+      return `<div class="locked"><p><b>${n} adjustment${n === 1 ? "" : "s"} ready for today's water.</b> Hatch Match Pro tunes the hook size, color and flies to the weather, light, clarity, flow and water temperature you set above.</p>
+        <button class="btn brass sm" data-pay="adjust">Unlock with Pro</button></div>`;
+    }
     const adj = h && a.steps ? H.shiftHook(h.size, a.steps) : null;
     return `${a.warn ? `<p class="warn">${esc(a.warn)}</p>` : ""}
       ${adj && adj !== h.size ? `<p><b>Size for today: #${adj}</b> <span class="small muted">(bug matches #${h.size}; ${a.steps < 0 ? "smaller for clear or cold water" : "bigger so fish can see it"})</span></p>` : ""}
@@ -269,12 +280,16 @@ export function mountHatchMatch(el, opts = {}) {
     if (!S.photo) return;
     if (!S.sb) return toast("Photo ID works in the live app. Use the field key below.");
     if (!S.user) { if (opts.requireUser) { opts.requireUser(); return; } set({ view: "account" }); return toast("Sign in with your Fly Bench account to use photo ID."); }
+    if (!S.pro && S.freeLeft === 0) return paywall("scans");
     set({ busy: "ai" });
     try {
       const { data, error } = await S.sb.functions.invoke("bug-id", { body: {
         image: S.photo.dataUrl, media_type: "image/jpeg", length_mm: lengthMm(), month: S.month, region: S.region, water: S.water, conditions: { sky: S.cond.sky, light: S.cond.light, clarity: S.cond.clarity, water_f: S.cond.waterF },
       } });
-      if (error) { let msg = "Photo ID is unavailable right now."; try { const j = await error.context.json(); msg = j.message || msg; } catch {} throw new Error(msg); }
+      if (error) { let msg = "Photo ID is unavailable right now.", j = null; try { j = await error.context.json(); msg = j.message || msg; } catch {}
+        if (error.context?.status === 402 || j?.error === "upgrade") { S.busy = ""; if ((j?.feature || "scans") === "scans") S.freeLeft = 0; return paywall(j?.feature || "scans"); }
+        throw new Error(msg); }
+      if (typeof data?.free_left === "number") { S.freeLeft = data.free_left; if (B) B.state.freeLeft = data.free_left; }
       if (!data || data.not_an_insect || !data.taxon_id || !H.taxon(data.taxon_id)) {
         S.busy = ""; toast(data?.quality_tip || "No bug found in that photo. Try the tray and grid tips, or use the field key."); return;
       }
@@ -315,6 +330,7 @@ export function mountHatchMatch(el, opts = {}) {
   /* ---------- saving ---------- */
   async function saveSample() {
     const t = taxon(); if (!t) return;
+    if (locked()) return paywall("log");
     const h = hook();
     const rec = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), at: new Date().toISOString(), taxon: t.id, stage: S.stage, color: S.color,
       mm: lengthMm(), hook: h ? h.size : null, water: S.water, region: S.region, source: S.id.source, confidence: S.id.confidence,
@@ -341,6 +357,7 @@ export function mountHatchMatch(el, opts = {}) {
 
   /* ---------- materials check against Fly Bench inventory ---------- */
   async function checkMaterials(flyId, box) {
+    if (locked()) return paywall("materials");
     if (!S.sb) { box.innerHTML = `<p class="small muted">Open this in the live app to check your inventory.</p>`; return; }
     box.innerHTML = `<p class="small muted">Checking your inventory…</p>`;
     try {
@@ -399,7 +416,7 @@ export function mountHatchMatch(el, opts = {}) {
     const ident = `
       <section class="card">
         <h2>Identify it</h2>
-        <p class="small muted">Photo ID reads tails, gills, wing pads and body shape. If it isn't sure, it says so.</p>
+        <p class="small muted">Photo ID reads tails, gills, wing pads and body shape. If it isn't sure, it says so.${!S.pro && (S.sb || B) && S.freeLeft != null ? ` <b>${S.freeLeft} of ${B?.CFG.freeScans ?? 3} free scans left this month.</b>` : ""}</p>
         <div class="row wrap gap">
           <button class="btn brass" id="hm-ai" ${S.busy ? "disabled" : ""}>${S.busy === "ai" ? "Looking closely…" : "Identify from photo"}</button>
           <button class="btn alt" id="hm-keybtn">Use the field key</button>
@@ -471,6 +488,63 @@ export function mountHatchMatch(el, opts = {}) {
           <details ${on ? "" : ""}><summary class="small">Hatch and how fish react</summary><p class="small"><b>Hatch:</b> ${esc(t.hatchHow)} <i>${esc(hl.text)}</i></p><p class="small"><b>Fish:</b> ${esc(t.fishReact)}</p></details></li>`; }).join("")}</ol>
       <p class="small muted">Tap a bug to see its flies.</p></div>`;
   }
+  /* ---------- Hatch Match Pro paywall ---------- */
+  function paywall(reason) {
+    if (S.sb && !S.user) { if (opts.requireUser) return opts.requireUser(); S.view = "account"; render(); return toast("Sign in first, then you can upgrade."); }
+    S.paywall = reason || "manual"; render();
+    B?.loadPrices().then(() => { if (S.paywall) render(); });
+  }
+  const REASON = {
+    scans: () => `You've used your ${B?.CFG.freeScans ?? 3} free photo IDs this month.`,
+    clarity: () => "Reading the water from a photo is part of Pro.",
+    adjust: () => "See the flies tuned to today's water.",
+    materials: () => "Check every fly against the materials on your bench.",
+    log: () => "Keep a log of every sample.",
+    manual: () => "", manage: () => "",
+  };
+  function payHtml() {
+    if (!S.paywall) return "";
+    const cfg = B?.CFG || { fallbackPrices: { monthly: "$2.99", annual: "$19.99" }, trialDays: 7, freeScans: 3 };
+    const plat = B ? B.platform() : "web";
+    if (S.pro) {
+      const st = B?.state || {};
+      const when = st.expiresAt ? new Date(st.expiresAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) : "";
+      return `<div class="hm-pay" role="dialog" aria-modal="true" aria-labelledby="hmPayT"><div class="hm-paycard"><button class="x" data-payclose aria-label="Close">×</button>
+        <h2 id="hmPayT">You're on Hatch Match Pro</h2>
+        <p>${st.periodType === "TRIAL" ? "Free trial" : "Subscription"}${when ? ` · ${st.willRenew === false ? "ends" : "renews"} ${esc(when)}` : ""}${st.store ? ` · ${esc({ APP_STORE: "App Store", PLAY_STORE: "Google Play", RC_BILLING: "card", STRIPE: "card" }[st.store] || st.store)}` : ""}</p>
+        <button class="btn brass wide" id="hm-manage">Manage subscription</button>
+        <div class="row center"><button class="btn ghost sm" id="hm-restore">Restore purchases</button></div></div></div>`;
+    }
+    const pr = B?.state.prices || {};
+    const pm = pr.monthly || cfg.fallbackPrices.monthly, pa = pr.annual || cfg.fallbackPrices.annual;
+    const num = (x) => parseFloat(String(x).replace(/[^0-9.]/g, ""));
+    const save = num(pm) > 0 && num(pa) > 0 ? Math.round((1 - num(pa) / (num(pm) * 12)) * 100) : 0;
+    const trial = cfg.trialDays && pr.trial !== false;
+    const price = S.plan === "annual" ? `${pa} a year` : `${pm} a month`;
+    const store = plat === "ios" ? "Apple ID" : plat === "android" ? "Google Play account" : "card";
+    const where = plat === "ios" ? "your App Store account settings" : plat === "android" ? "Google Play → Subscriptions" : "Hatch Match → Subscription, or from the link in your receipt email";
+    const canBuy = B ? B.canBuy() : false;
+    const why = (REASON[S.paywall] || REASON.manual)();
+    return `<div class="hm-pay" role="dialog" aria-modal="true" aria-labelledby="hmPayT"><div class="hm-paycard"><button class="x" data-payclose aria-label="Close">×</button>
+      <div class="payart">${H.art(H.taxon("baetidae"), { padTone: 0.9 })}</div>
+      ${why ? `<p class="why">${esc(why)}</p>` : ""}
+      <h2 id="hmPayT">Hatch Match Pro</h2>
+      <p class="small muted">Know what's hatching and tie the right fly, every trip.</p>
+      <ul class="benefits">
+        <li><b>Unlimited photo IDs</b> of every bug in the tray (free: ${cfg.freeScans} a month)</li>
+        <li><b>Flies tuned to today</b>: size, color and patterns for the weather, light, clarity, flow and water temperature</li>
+        <li><b>Read the water</b>: clarity and light from a photo</li>
+        <li><b>Materials check</b> against your Fly Bench inventory, with buy links for what's missing</li>
+        <li><b>Sample log</b> synced across your devices: your own hatch chart</li></ul>
+      <div class="plans" role="radiogroup" aria-label="Plan">
+        <button class="plan ${S.plan === "annual" ? "on" : ""}" data-plan="annual" role="radio" aria-checked="${S.plan === "annual"}"><b>Yearly</b><span>${esc(pa)} / year</span>${save > 0 ? `<em>Save ${save}%</em>` : ""}</button>
+        <button class="plan ${S.plan === "monthly" ? "on" : ""}" data-plan="monthly" role="radio" aria-checked="${S.plan === "monthly"}"><b>Monthly</b><span>${esc(pm)} / month</span></button></div>
+      <button class="btn brass wide" id="hm-buy" ${canBuy && !S.buying ? "" : "disabled"}>${!canBuy ? "Coming soon" : S.buying ? "Opening checkout…" : trial ? `Try ${cfg.trialDays} days free` : "Subscribe"}</button>
+      <p class="fine">${trial ? `${cfg.trialDays}-day free trial, then ${esc(price)}. ` : `${esc(price)}. `}Charged to your ${store}${trial ? " when the trial ends" : " when you confirm"}. Renews automatically until you cancel; cancel at least 24 hours before the renewal date in ${where}.${!canBuy ? " Upgrades aren't open on this device yet." : ""}</p>
+      <div class="row center"><button class="btn ghost sm" id="hm-restore">Restore purchases</button><a class="small" href="https://app.flytyingrecipes.org/terms.html" target="_blank" rel="noopener">Terms</a><span class="small muted">·</span><a class="small" href="https://app.flytyingrecipes.org/privacy.html" target="_blank" rel="noopener">Privacy</a></div>
+      <p class="small muted center">Free forever: the bug guide, field key, gear links and ${cfg.freeScans} photo IDs a month.</p></div></div>`;
+  }
+
   function viewGuide() {
     const q = S.guideQ.toLowerCase();
     const list = H.TAXA.filter((t) => (!S.guideGroup || t.group === S.guideGroup) && (!q || [t.name, t.common, t.sci, ...t.traits].join(" ").toLowerCase().includes(q)));
@@ -488,11 +562,12 @@ export function mountHatchMatch(el, opts = {}) {
     const cloudOnly = S.cloud.filter((c) => !all.some((l) => Math.abs(new Date(l.at) - new Date(c.taken_at)) < 2000));
     cloudOnly.forEach((c) => all.push({ id: "c" + c.id, at: c.taken_at, taxon: c.taxon_id, stage: c.stage, color: c.color, mm: c.length_mm, hook: c.hook_size, water: c.water_type, region: c.region, note: c.notes, cloud: true }));
     all.sort((a, b) => b.at.localeCompare(a.at));
+    const upsell = locked() ? `<section class="card locked"><p><b>Save every sample with Hatch Match Pro.</b> Your log keeps the bugs, sizes, conditions and flies from each trip, synced across your devices. Over a season it becomes your own hatch chart.</p><button class="btn brass sm" data-pay="log">See Pro</button></section>` : "";
     const signHint = S.embedded && !S.user ? `<p class="small muted">Sign in to keep samples in your account across devices.</p>` : "";
-    if (!all.length) return `<section class="card empty">${signHint}<h2>Your sample log</h2><p class="muted">Each bug you save shows up here with the date, size and the flies it called for. Over a season it becomes your own hatch chart for the rivers you fish.</p><button class="btn brass" data-view="scan">Scan a bug</button></section>`;
+    if (!all.length) return upsell + `<section class="card empty">${signHint}<h2>Your sample log</h2><p class="muted">Each bug you save shows up here with the date, size and the flies it called for. Over a season it becomes your own hatch chart for the rivers you fish.</p><button class="btn brass" data-view="scan">Scan a bug</button></section>`;
     const counts = {}; all.forEach((s) => (counts[s.taxon] = (counts[s.taxon] || 0) + 1));
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    return `<section class="card"><h2>Your sample log</h2><p class="small muted">${all.length} sample${all.length > 1 ? "s" : ""}. Most found: ${top.map(([id, n]) => `${esc(H.taxon(id)?.name || id)} (${n})`).join(", ")}.</p></section>` +
+    return upsell + `<section class="card"><h2>Your sample log</h2><p class="small muted">${all.length} sample${all.length > 1 ? "s" : ""}. Most found: ${top.map(([id, n]) => `${esc(H.taxon(id)?.name || id)} (${n})`).join(", ")}.</p></section>` +
       all.map((s) => { const t = H.taxon(s.taxon); if (!t) return "";
         return `<article class="card logitem">${s.thumb ? `<img src="${s.thumb}" alt="">` : `<div class="gart">${H.art(t, { color: s.color })}</div>`}
         <div class="grow"><h3>${esc(t.name)}</h3><p class="small muted">${new Date(s.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })} · ${s.mm ? (+s.mm).toFixed(1) + " mm · " : ""}${s.hook ? "#" + esc(s.hook) + " · " : ""}${esc((WATER.find((w) => w[0] === s.water) || [, ""])[1])}${s.cloud ? " · synced" : ""}</p>
@@ -512,15 +587,16 @@ export function mountHatchMatch(el, opts = {}) {
     const body = v === "guide" ? viewGuide() : v === "log" ? viewLog() : v === "account" ? viewAccount() : viewScan();
     const views = S.embedded ? [["scan", "Scan"], ["guide", "Bug guide"], ["log", "My samples"]] : [["scan", "Scan"], ["guide", "Bug guide"], ["log", "Log"], ["account", "Account"]];
     if (S.embedded) {
-      el.innerHTML = `<div class="hm-head"><div><h2>Hatch Match</h2><p class="small muted">Photograph the bugs, tie what they're eating.</p></div></div>
+      el.innerHTML = `<div class="hm-head"><div class="grow"><h2>Hatch Match ${S.pro ? `<span class="pro">Pro</span>` : ""}</h2><p class="small muted">Photograph the bugs, tie what they're eating.</p></div>
+          ${B ? `<button class="btn ${S.pro ? "alt" : "brass"} sm" data-pay="${S.pro ? "manage" : "manual"}">${S.pro ? "Subscription" : "Go Pro"}</button>` : ""}</div>
         <div class="seg hm-seg">${views.map(([k, n]) => `<button class="${v === k ? "on" : ""}" data-view="${k}">${n}</button>`).join("")}</div>
-        ${body}${S.msg ? `<div class="toast" role="status">${esc(S.msg)}</div>` : ""}`;
+        ${body}${S.msg ? `<div class="toast" role="status">${esc(S.msg)}</div>` : ""}${payHtml()}`;
       bind(); if (v === "scan" && S.photo) requestAnimationFrame(drawCanvas); return;
     }
     el.innerHTML = `${S.embedded ? "" : `<header class="top"><div class="brand"><h1>Hatch Match</h1><div class="sub">Tie &amp; Tide · Fly Bench</div></div>
         <button id="hm-acct">${S.user ? "Account" : "Sign in"}</button></header>`}
       <main>${body}</main>
-      ${S.msg ? `<div class="toast" role="status">${esc(S.msg)}</div>` : ""}
+      ${S.msg ? `<div class="toast" role="status">${esc(S.msg)}</div>` : ""}${payHtml()}
       <nav class="tabs">${views.map(([k, n]) =>
         `<button class="${v === k ? "on" : ""}" data-view="${k}">${svg(k === "account" ? "user" : k)}<span>${n}</span></button>`).join("")}</nav>`;
     bind();
@@ -559,6 +635,13 @@ export function mountHatchMatch(el, opts = {}) {
     el.querySelectorAll("[data-mats]").forEach((b) => b.addEventListener("click", () => checkMaterials(+b.dataset.mats, el.querySelector(`.matbox[data-fly="${b.dataset.mats}"]`))));
     if (opts.openFly) el.querySelectorAll("[data-open]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); opts.openFly(+a.dataset.open); }));
     on("#hm-gearlink", "click", (e) => { e.preventDefault(); const g = $("#hm-gear"); if (g) g.scrollIntoView({ behavior: "smooth" }); else { set({ view: "guide" }); setTimeout(() => $("#hm-gear")?.scrollIntoView(), 50); } });
+    el.querySelectorAll("[data-pay]").forEach((b) => b.addEventListener("click", () => paywall(b.dataset.pay)));
+    el.querySelectorAll("[data-payclose]").forEach((b) => b.addEventListener("click", () => set({ paywall: null })));
+    on(".hm-pay", "click", (e) => { if (e.target.classList.contains("hm-pay")) set({ paywall: null }); });
+    el.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => set({ plan: b.dataset.plan })));
+    on("#hm-buy", "click", async () => { if (!B) return; S.buying = true; render(); const ok = await B.purchase(S.plan); S.buying = false; if (ok) S.paywall = null; render(); });
+    on("#hm-restore", "click", async () => { await B?.restore(); render(); });
+    on("#hm-manage", "click", () => B?.manage());
     on("#hm-wx", "click", fetchWeather);
     on("#hm-clarq", "click", () => { S.cond.clarQ = !S.cond.clarQ; render(); });
     el.querySelectorAll("[data-clarans]").forEach((b) => b.addEventListener("click", () => {
@@ -590,11 +673,13 @@ export function mountHatchMatch(el, opts = {}) {
     });
   }
 
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && S.paywall && el.isConnected) set({ paywall: null }); });
   addEventListener("resize", () => S.photo && S.view === "scan" && el.isConnected && drawCanvas());
   render();
   return {
     attach(newEl) { el = newEl; el.classList.add("hm"); render(); },
     setUser(u) { S.user = u; if (u) loadCloud(); else S.cloud = []; render(); },
     show(view) { set({ view }); },
+    paywall,
   };
 }

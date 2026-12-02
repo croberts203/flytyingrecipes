@@ -92,3 +92,30 @@
 .hm .explain{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
 .hm .explain h3{margin:6px 0 2px}
 @media(max-width:560px){.hm .explain{grid-template-columns:1fr}}
+/* Hatch Match Pro */
+.hm .pro{display:inline-block;font:800 .68rem var(--body);letter-spacing:.02em;background:var(--brass);color:var(--navy);border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:4px}
+.hm .locked{background:linear-gradient(135deg,#fff8e6,#f6ecd3);border:1px dashed var(--brass);border-radius:14px;padding:12px 14px}
+.hm .locked p{margin:0 0 10px}
+.hm .hm-head .btn{flex:none}
+.hm-pay{position:fixed;inset:0;z-index:2147483600;background:rgba(14,20,40,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:640px){.hm-pay{align-items:center;padding:20px}}
+.hm-paycard{position:relative;background:var(--paper);color:var(--ink);width:min(100%,480px);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+@media(min-width:640px){.hm-paycard{border-radius:22px}}
+.hm-paycard h2{font-size:1.5rem;margin:2px 0 4px}
+.hm-paycard .x{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:1.4rem;line-height:1;color:var(--muted);cursor:pointer}
+.hm-paycard .payart{background:var(--navy);border-radius:16px;margin:-4px -4px 12px;padding:4px 30px}
+.hm-paycard .payart svg{width:100%;height:auto;display:block;max-height:130px}
+.hm-paycard .why{font-weight:700;color:var(--amber);margin:0 0 4px;font-size:.92rem}
+.hm-paycard .benefits{list-style:none;padding:0;margin:12px 0}
+.hm-paycard .benefits li{padding:6px 0 6px 26px;position:relative;font-size:.92rem;border-top:1px solid var(--line)}
+.hm-paycard .benefits li::before{content:"";position:absolute;left:4px;top:11px;width:12px;height:7px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+.hm-paycard .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.hm-paycard .plan{position:relative;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;min-height:72px}
+.hm-paycard .plan b{display:block;font:800 1rem var(--head);color:var(--navy)}
+.hm-paycard .plan span{font-size:.9rem}
+.hm-paycard .plan em{position:absolute;top:-10px;right:10px;font:800 .7rem var(--body);font-style:normal;background:var(--green);color:#fff;border-radius:999px;padding:2px 8px}
+.hm-paycard .plan.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.hm-paycard .btn.wide{width:100%;padding:14px;font-size:1.02rem;margin:4px 0 8px;background:var(--navy);color:var(--cream)}
+.hm-paycard .btn.wide:disabled{opacity:.55}
+.hm-paycard .fine{font-size:.74rem;color:var(--muted);line-height:1.45;margin:4px 0 8px}
+.hm-paycard .row.center,.hm-paycard .center{justify-content:center;text-align:center;gap:8px;align-items:center}

@@ -10,10 +10,63 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import Purchases, { INTRO_ELIGIBILITY_STATUS } from 'react-native-purchases';
 
 const APP_URL = 'https://app.flytyingrecipes.org/';
 const APP_HOST = 'app.flytyingrecipes.org';
 const VERSION = Constants.expoConfig?.version ?? '1.0.0';
+// Hatch Match Pro subscriptions (App Store / Google Play) through RevenueCat. The web app calls these via FBNative.
+const RC = Constants.expoConfig?.extra?.revenuecat ?? {};
+let rcReady = false, rcUser = null;
+async function rcFor(userId) {
+  const key = Platform.OS === 'ios' ? RC.iosKey : RC.androidKey;
+  if (!key) throw new Error('Subscriptions are not set up in this version of the app yet.');
+  if (!userId) throw new Error('Sign in first.');
+  if (!rcReady) { Purchases.configure({ apiKey: key, appUserID: userId }); rcReady = true; rcUser = userId; }
+  else if (rcUser !== userId) { await Purchases.logIn(userId); rcUser = userId; }
+}
+async function rcPackages(offering) {
+  const o = await Purchases.getOfferings();
+  const off = (offering && o.all?.[offering]) || o.current;
+  if (!off) throw new Error('No plans are available right now.');
+  return {
+    monthly: off.monthly ?? off.availablePackages.find((p) => p.packageType === 'MONTHLY'),
+    annual: off.annual ?? off.availablePackages.find((p) => p.packageType === 'ANNUAL'),
+  };
+}
+async function billing(type, args = {}) {
+  if (type === 'manage') {
+    try { if (rcReady) { await Purchases.showManageSubscriptions(); return true; } } catch {}
+    await Linking.openURL(Platform.OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions');
+    return true;
+  }
+  await rcFor(args.userId);
+  if (type === 'offerings') {
+    const p = await rcPackages(args.offering);
+    let trial = null;
+    try {
+      const ids = [p.monthly, p.annual].filter(Boolean).map((x) => x.product.identifier);
+      const el = await Purchases.checkTrialOrIntroductoryPriceEligibility(ids);
+      const st = Object.values(el).map((v) => v.status);
+      if (st.includes(INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE)) trial = true;
+      else if (st.length && st.every((s) => s === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE)) trial = false;
+    } catch {}
+    return { monthly: p.monthly ? { price: p.monthly.product.priceString } : null, annual: p.annual ? { price: p.annual.product.priceString } : null, trial };
+  }
+  if (type === 'purchase') {
+    const p = await rcPackages(args.offering);
+    const pkg = p[args.plan] ?? p.annual ?? p.monthly;
+    if (!pkg) throw new Error("That plan isn't available right now.");
+    const { customerInfo } = await Purchases.purchasePackage(pkg);
+    return { active: !!customerInfo.entitlements.active[args.entitlement || 'hatch_pro'] };
+  }
+  if (type === 'restore') {
+    const ci = await Purchases.restorePurchases();
+    return { active: !!ci.entitlements.active[args.entitlement || 'hatch_pro'] };
+  }
+  throw new Error('Unknown request');
+}
+
 const NAVY = '#182241', CREAM = '#fff5d9', SLATE = '#536c7c', PAPER = '#f7f3e8';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -39,6 +92,10 @@ const BRIDGE = `
     version: ${JSON.stringify(VERSION)},
     scan: function(opts){ return call('scan', opts); },
     locate: function(){ return call('locate'); },
+    offerings: function(opts){ return call('offerings', opts); },
+    purchase: function(opts){ return call('purchase', opts); },
+    restore: function(opts){ return call('restore', opts); },
+    manage: function(){ return call('manage'); },
     haptic: function(kind){ window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'haptic', args: { kind: kind } })); }
   };
   var geo = navigator.geolocation;
@@ -126,6 +183,11 @@ function Main() {
     let msg; try { msg = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (msg.type === 'haptic') { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); return; }
     if (msg.type === 'scan') { setScanId(msg.id); return; }
+    if (['offerings', 'purchase', 'restore', 'manage'].includes(msg.type)) {
+      try { reply(msg.id, true, await billing(msg.type, msg.args)); }
+      catch (err) { reply(msg.id, false, err?.userCancelled ? 'Cancelled' : String(err?.message || err)); }
+      return;
+    }
     if (msg.type === 'locate') {
       try {
         const perm = await Location.requestForegroundPermissionsAsync();

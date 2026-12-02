@@ -6,7 +6,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 //   mode "clarity": a photo of the river -> water clarity and light.
 // Same pattern as species-id: signed-in users only, ANTHROPIC_API_KEY secret, daily limit per user.
 
-const DAILY_LIMIT = 30;
+const DAILY_LIMIT = 30;        // Hatch Match Pro: photo IDs per day (fair-use cap)
+const FREE_PER_MONTH = 3;      // free accounts: bug photo IDs per calendar month; water photos are Pro only
 const MODEL = Deno.env.get("BUG_ID_MODEL") ?? Deno.env.get("SPECIES_ID_MODEL") ?? "claude-sonnet-5-5";
 const COLORS = ["olive", "brown", "tan", "black", "cream", "amber", "green", "red", "gray"];
 
@@ -102,13 +103,22 @@ Deno.serve(async (req) => {
   const { data: { user }, error: uerr } = await service.auth.getUser(token);
   if (uerr || !user) return json({ error: "unauthorized", message: "Sign in to use photo ID." }, 401);
 
-  const today = new Date().toISOString().slice(0, 10);
-  const { data: usage } = await service.from("hatch_ai_usage").select("count").eq("user_id", user.id).eq("day", today).maybeSingle();
-  const used = usage?.count ?? 0;
-  if (used >= DAILY_LIMIT) return json({ error: "limit", message: `Daily photo limit (${DAILY_LIMIT}) reached. Use the field key.` }, 429);
-
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const monthStart = today.slice(0, 8) + "01";
+  const [{ data: ent }, { data: days }] = await Promise.all([
+    service.from("entitlements").select("active,expires_at").eq("user_id", user.id).eq("entitlement", "hatch_pro").maybeSingle(),
+    service.from("hatch_ai_usage").select("day,count").eq("user_id", user.id).gte("day", monthStart),
+  ]);
+  const pro = !!ent?.active && (!ent.expires_at || new Date(ent.expires_at) > new Date());
+  const used = (days ?? []).find((d) => d.day === today)?.count ?? 0;
+  const usedMonth = (days ?? []).reduce((a, d) => a + (d.count ?? 0), 0);
+  if (body.mode === "status") return json({ pro, free_left: pro ? null : Math.max(0, FREE_PER_MONTH - usedMonth) });
+  if (!pro && body.mode === "clarity") return json({ error: "upgrade", feature: "clarity", message: "Reading the water from a photo is part of Hatch Match Pro." }, 402);
+  if (!pro && usedMonth >= FREE_PER_MONTH) return json({ error: "upgrade", feature: "scans", message: `You've used your ${FREE_PER_MONTH} free photo IDs this month. Upgrade to Hatch Match Pro for unlimited scans, or use the field key.` }, 402);
+  if (used >= DAILY_LIMIT) return json({ error: "limit", message: `Daily photo limit (${DAILY_LIMIT}) reached. Use the field key.` }, 429);
   const image = String(body.image ?? "").replace(/^data:[^;]+;base64,/, "");
   const mediaType = String(body.media_type ?? "image/jpeg");
   if (!image || image.length > 7_000_000) return json({ error: "bad_image", message: "Send a JPEG under about 5 MB." }, 400);
@@ -144,6 +154,9 @@ Deno.serve(async (req) => {
     result.alternatives = Array.isArray(result.alternatives) ? (result.alternatives as Record<string, unknown>[]).filter((a) => ok(a.taxon_id)).slice(0, 3) : [];
   }
 
-  await service.from("hatch_ai_usage").upsert({ user_id: user.id, day: today, count: used + 1 });
-  return json({ ...result, remaining_today: DAILY_LIMIT - used - 1 });
+  // A photo with no bugs in it doesn't use up a scan.
+  const counted = mode === "clarity" ? result.clarity != null : !!result.taxon_id;
+  if (counted) await service.from("hatch_ai_usage").upsert({ user_id: user.id, day: today, count: used + 1 });
+  const n = counted ? 1 : 0;
+  return json({ ...result, pro, remaining_today: DAILY_LIMIT - used - n, free_left: pro ? null : Math.max(0, FREE_PER_MONTH - usedMonth - n) });
 });
