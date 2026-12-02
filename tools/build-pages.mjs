@@ -1,7 +1,7 @@
 // Builds the public, search-engine-friendly recipe pages from the shared recipes in Supabase.
 //   node tools/build-pages.mjs            -> fetches live data (publishable key, public rows only)
 //   node tools/build-pages.mjs data.json  -> uses a saved copy (for testing)
-// Writes: fly/index.html, fly/<slug>/index.html, fish/<slug>/index.html, howto/, sitemap.xml, robots.txt
+// Writes (run tools/build-hatch.mjs first for the /hatch/ pages): fly/index.html, fly/<slug>/index.html, fish/<slug>/index.html, howto/, sitemap.xml, robots.txt
 import fs from "node:fs";
 import path from "node:path";
 
@@ -196,6 +196,9 @@ if (HT.length) {
     ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Fly tying techniques", url: `${SITE}/howto/` }] }));
   urls.push(`${SITE}/howto/`);
 }
+
+// Hatch Match pages come from tools/build-hatch.mjs; run it first so its URLs land in the sitemap.
+try { urls.push(...JSON.parse(fs.readFileSync(path.join(ROOT, "hatch", "urls.json"), "utf8"))); } catch {}
 
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[`${SITE}/`, ...urls].map(u => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
