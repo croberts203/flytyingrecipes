@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/hatchmatch/hatchmatch.css">
 <style>
 :root{
   /* matches flytyingrecipes.org: navy, slate, sea and cream */
@@ -209,6 +210,11 @@ body:has(.sheet) #ft-btn, body:has(#scanner) #ft-btn{display:none!important} /* 
 .empty.nice h3{margin-bottom:4px}
 .empty.nice p{margin:0 0 12px}
 html.demo header.top .sub::after{content:" \00B7  DEMO";color:var(--sea)}
+.hmcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;background:var(--navy);color:var(--cream);border-color:var(--navy);font:inherit}
+.hmcard b{display:block;font:800 1.05rem var(--head);color:var(--cream)}
+.hmcard .small{color:rgba(255,245,217,.85)}
+.hmcard .hmart{flex:none;width:96px}.hmcard .hmart svg{width:100%;height:auto;display:block}
+.hmcard .btn.brass{background:var(--brass);color:var(--navy)}
 </style>
 </head>
 <body>
@@ -555,14 +561,19 @@ function openAccount(){
     <label>Display name</label><input type="text" id="dn" value="${esc(S.profile?.display_name||"")}">
     <div class="row" style="margin-top:12px"><button class="btn" id="saveDn">Save</button><button class="btn alt" id="out">Sign out</button></div>
     <p class="small muted" id="aiLeft"></p>
+    <div class="card" style="margin:12px 0 0;display:flex;gap:10px;align-items:center"><div class="grow"><b>Hatch Match Pro</b><div class="small muted" id="proLine">Unlimited bug photo IDs and flies tuned to today's water.</div></div><button class="btn sm brass" id="proBtn">See Pro</button></div>
     <label class="row" style="gap:8px;align-items:flex-start;margin-top:10px;font-weight:400"><input type="checkbox" id="nlToggle" style="width:auto;margin-top:3px" disabled><span class="small">Weekly email: one fly tying tip, technique or pattern a week from the Fly Tying Recipes blog.</span></label>
     ${S.profile?.is_admin?`<button class="btn brass" id="statsBtn" style="width:100%;margin-top:14px">📊 App stats &amp; invite links</button>`:""}
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
     <p class="small"><a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a>${S.hidden?.size?` · <a href="#" id="unhide">Show hidden members (${S.hidden.size})</a>`:""}</p>
     <button class="btn danger" id="delAcct" style="width:100%">Delete my account</button>
-    <p class="small muted" style="margin-top:6px">Permanently deletes your login, recipes, materials inventory and fish log — and your Fish Bite Forecast data, which shares this account.</p>`);
+    <p class="small muted" style="margin-top:6px">Permanently deletes your login, recipes, materials inventory and fish log — and your Fish Bite Forecast data, which shares this account. It does not cancel a Hatch Match Pro subscription: cancel that first under Hatch Match Pro → Manage subscription.</p>`);
   sb.from("ai_usage").select("count").eq("day", new Date().toISOString().slice(0,10)).maybeSingle().then(({data})=>{ $("#aiLeft",s).textContent = `Photo IDs used today: ${data?.count||0} of 20`; });
   if($("#statsBtn",s)) $("#statsBtn",s).onclick=()=>{ s.remove(); openStats(); };
+  if(window.TTBilling){ if(!TTBilling._init){ TTBilling._init=true; TTBilling.init({ sb, user:S.user, requireUser:openAuth, toast }); }
+    let off=null; const paint=()=>{ if(!s.isConnected){ off?.(); return; } const st=TTBilling.state, l=$("#proLine",s), b=$("#proBtn",s); if(st.pro){ l.textContent=`Active${st.expiresAt?` · ${st.willRenew===false?"ends":"renews"} ${new Date(st.expiresAt).toLocaleDateString()}`:""}`; b.textContent="Manage"; } };
+    paint(); off=TTBilling.on(paint);
+    $("#proBtn",s).onclick=()=>{ s.remove(); setTab("hatch"); setTimeout(()=>HATCH?.paywall(TTBilling.state.pro?"manage":"manual"),400); }; }
   $("#saveDn",s).onclick = async()=>{ await sb.from("profiles").update({display_name:$("#dn",s).value.trim()}).eq("id",S.user.id); await refreshUser(); s.remove(); toast("Saved"); };
   sb.rpc("my_newsletter").then(({data})=>{ const c=$("#nlToggle",s); if(c){ c.checked=!!data; c.disabled=false; } });
   $("#nlToggle",s).onchange = async e=>{ const on=e.target.checked; e.target.disabled=true; const { error } = await sb.rpc("set_newsletter", { p_on:on }); e.target.disabled=false; if(error){ e.target.checked=!on; return toast("Couldn't change your email setting"); } toast(on?"You're on the weekly email":"You won't get the weekly email"); };
@@ -576,7 +587,7 @@ function openAccount(){
     catch(err){ toast(err.message||"Delete failed", 4000); b.disabled=false; b.textContent="Delete my account"; }
   };
 }
-async function afterAuth(){ await refreshUser(); S.catches=null; await loadInventory(); render(); if(S.pendingNew && S.user){ S.pendingNew=false; editFly(); } if(S.pendingAccount && S.user){ S.pendingAccount=false; openAccount(); } }
+async function afterAuth(){ await refreshUser(); HATCH?.setUser(S.user); if(window.TTBilling?._init) TTBilling.setUser(S.user); S.catches=null; await loadInventory(); render(); if(S.pendingNew && S.user){ S.pendingNew=false; editFly(); } if(S.pendingAccount && S.user){ S.pendingAccount=false; openAccount(); } }
 $("#acctBtn").onclick = openAccount;
 
 /* ---------------- tabs ---------------- */
@@ -591,6 +602,30 @@ async function render(){
   if(S.tab==="species") return renderSpecies();
   if(S.tab==="shop") return renderShop();
   if(S.tab==="howto") return renderHowto();
+  if(S.tab==="hatch") return renderHatch();
+}
+
+/* ================= HATCH MATCH (freshwater) ================= */
+// Photo of the bugs in the river -> nymph ID -> flies to tie, adjusted for weather, light and water clarity.
+// Module lives in /hatchmatch/. Reached from the Flies tab only when browsing freshwater.
+let HATCH = null;
+async function renderHatch(){
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="flies"));
+  const view=$("#view"); view.innerHTML = `<button class="btn ghost sm" id="hmBack">← Freshwater flies</button><div id="hatchRoot"></div>`;
+  $("#hmBack").onclick=()=>{ S.flyFilter.water="fresh"; setTab("flies"); };
+  const root=$("#hatchRoot");
+  if(!HATCH){
+    const { mountHatchMatch } = await import("/hatchmatch/hatchmatch.js");
+    if(window.TTBilling && !TTBilling._init){ TTBilling._init=true; TTBilling.init({ sb, user:S.user, requireUser:openAuth, toast }); }
+    HATCH = mountHatchMatch(root, { sb, user:S.user, embedded:true, toast, requireUser, billing:window.TTBilling,
+      openFly: async id => { if(!S.flies) await loadFlies(); openFly(id); } });
+  } else HATCH.attach(root);
+}
+function isFreshView(F){
+  if(F.water==="fresh") return true;
+  if(F.water==="salt") return false;
+  const sp = F.species && S.species.find(s=>String(s.id)===String(F.species));
+  return !!(sp && sp.water_type==="fresh");
 }
 function fab(label, fn){ document.querySelectorAll(".fab").forEach(f=>f.remove()); const b=document.createElement("button"); b.className="btn brass fab"; b.textContent=label; b.onclick=fn; document.body.appendChild(b); }
 
@@ -735,8 +770,10 @@ async function renderFlies(){
     <div class="chips cats" id="fcats" aria-label="Categories"><span class="chip ${!F.cat?"on":""}" data-cat="">All flies</span>${FlyCats.CATS.filter(c=>CI.counts[c.k]).map(c=>`<span class="chip ${F.cat===c.k?"on":""}" data-cat="${c.k}">${c.label}<span class="n">${CI.counts[c.k].n}</span></span>`).join("")}</div>
     ${F.cat && (FlyCats.CATS.find(c=>c.k===F.cat)?.subs||[]).some(x=>CI.counts[F.cat]?.subs[x[0]]) ? `<div class="chips subs" id="fsubs"><span class="chip ${!F.sub?"on":""}" data-sub="">All ${esc(FlyCats.label(F.cat).toLowerCase())}</span>${FlyCats.CATS.find(c=>c.k===F.cat).subs.filter(x=>CI.counts[F.cat].subs[x[0]]).map(x=>`<span class="chip ${F.sub===x[0]?"on":""}" data-sub="${x[0]}">${x[1]}<span class="n">${CI.counts[F.cat].subs[x[0]]}</span></span>`).join("")}</div>` : ""}
     ${F.species?forecastLink(speciesById(Number(F.species))):""}
+    ${isFreshView(F) && window.HM ? `<button class="card hmcard" id="hmOpen"><span class="hmart">${HM.art(HM.taxon("heptageniidae"),{padTone:.6})}</span><span class="grow"><b>Hatch Match</b><span class="small">Photograph the bugs in your river. Get the flies to tie for today's weather, light and water.</span></span><span class="btn sm brass">Scan</span></button>` : ""}
     <p class="small muted">${list.length.toLocaleString()} ${list.length===1?"fly":"flies"}${list.length!==(S.flies||[]).length?` of ${(S.flies||[]).length.toLocaleString()}`:" in the library"}</p>
     <div id="flist">${list.map(flyCard).join("") || (F.favs && !S.favs.size ? emptyNice(FLY_ICON, "No favorites yet", "Tap the heart on any recipe to save it here.", "fClear", "Show all recipes") : emptyNice(FLY_ICON, "No flies match", "Try a different search, or clear the filters to see every recipe.", "fClear", "Clear filters"))}</div>`;
+  if($("#hmOpen")) $("#hmOpen").onclick=()=>setTab("hatch");
   if($("#fnew")) $("#fnew").onclick=()=>{ F.sort = F.sort==="newest" ? "" : "newest"; renderFlies(); };
   if($("#bnSign")) $("#bnSign").onclick=openAuth;
   if($("#fClear")) $("#fClear").onclick=()=>{ Object.assign(F,{cat:"",sub:"",q:"",species:"",water:"",canTie:false,mine:false,favs:false,type:"",bug:"",season:"",diff:"",hooks:"",video:false,mats:"",sort:"",almost:false}); renderFlies(); };
@@ -1762,6 +1799,7 @@ sb.auth.onAuthStateChange((evt)=>{ if(evt==="SIGNED_IN"||evt==="SIGNED_OUT") aft
   const wantTie = location.hash.startsWith("#tie="), hfly = location.hash.match(/^#(?:fly|tie)=(\d+)/), hfish = (location.hash.match(/^#fish=([a-z0-9-]+)/)||[])[1] || new URLSearchParams(location.search).get("fish");
   if(hfish){ const sp=S.species.find(x=>spSlug(x.common_name)===hfish || FC_SP[x.id]===hfish); if(sp){ S.flyFilter={...S.flyFilter, species:String(sp.id)}; S.tab="flies"; } history.replaceState(null,"",location.pathname); }
   const hHow=(location.hash.match(/^#howto=([a-z0-9-]+)/)||[])[1] || new URLSearchParams(location.search).get("howto");
+  if(location.hash==="#hatch"){ S.tab="hatch"; history.replaceState(null,"",location.pathname); }
   if(hHow || location.hash==="#howto"){ S.howto=hHow||null; S.tab="howto"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="howto")); history.replaceState(null,"",location.pathname); }
   const wantNew = location.hash==="#new";
   if(wantNew){ history.replaceState(null,"",location.pathname); S.tab="flies"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="flies")); }
@@ -1776,6 +1814,8 @@ sb.auth.onAuthStateChange((evt)=>{ if(evt==="SIGNED_IN"||evt==="SIGNED_OUT") aft
 <script src="scanner.js"></script>
 <script src="flydiagram.js"></script>
 <script src="howto.js"></script>
+<script src="/hatchmatch/data.js"></script>
+<script src="/billing.js"></script>
 <script src="stats.js"></script>
 <script src="tour.js"></script>
 <script src="fbtips.js"></script>

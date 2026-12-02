@@ -1,0 +1,33 @@
+/* Hatch Match base styles for hosts that are NOT Fly Bench (Fish Bite Forecast, previews).
+   Fly Bench already has these rules globally. Everything is scoped to .hm so it can't change the host page. */
+.hm{--navy:#182241;--slate:#536c7c;--sea:#7b949c;--cream:#fff5d9;--ink:#182241;--muted:#5b6b78;--paper:#f7f3e8;--card:#fff;--line:#e3ddcc;
+  --teal:#182241;--teal2:#536c7c;--brass:#c9a24a;--red:#b4452f;--green:#2f7a4a;--amber:#b9852f;--r:18px;
+  --shadow:0 1px 2px rgba(24,34,65,.05),0 6px 18px rgba(24,34,65,.07);--head:Manrope,system-ui,sans-serif;--body:"Nunito Sans",system-ui,sans-serif;
+  background:var(--paper);color:var(--ink);font:15.5px/1.5 var(--body);text-align:left}
+.hm *,.hm *::before,.hm *::after{box-sizing:border-box}
+.hm h1,.hm h2,.hm h3{font-family:var(--head);font-weight:700;margin:0;letter-spacing:-.015em;color:var(--navy);line-height:1.25}
+.hm h2{font-size:1.25rem}.hm h3{font-size:1.05rem}
+.hm p{margin:.4em 0}
+.hm a{color:var(--teal2)}
+.hm button,.hm input,.hm select,.hm textarea{font:inherit;color:inherit}
+.hm .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin:0 0 12px}
+.hm .row{display:flex;gap:8px;align-items:center}.hm .wrap{flex-wrap:wrap}.hm .grow{flex:1;min-width:0}
+.hm .muted{color:var(--muted)}.hm .small{font-size:.82rem}
+.hm .btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;background:var(--slate);color:#fff;font-weight:700;cursor:pointer;letter-spacing:.01em;text-decoration:none;text-align:center;line-height:1.2;width:auto;margin:0}
+.hm .btn.alt{background:var(--cream);color:var(--slate)}
+.hm .btn.brass{background:var(--navy);color:var(--cream)}
+.hm .btn.ghost{background:none;color:var(--teal2);padding:6px 8px}
+.hm .btn.sm{padding:6px 12px;font-size:.85rem}
+.hm .btn:disabled{opacity:.5}
+.hm input[type=text],.hm input[type=email],.hm input[type=password],.hm input[type=number],.hm input[type=search],.hm input:not([type]),.hm select,.hm textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;font-size:16px;margin:0}
+.hm input[type=search]{border-radius:999px;padding-left:18px}
+.hm label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.hm .chips{display:flex;gap:6px;padding:2px 0 8px}
+.hm .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:.85rem;white-space:nowrap;cursor:pointer;color:var(--ink);margin:0}
+.hm .chip.on{background:var(--navy);border-color:var(--navy);color:var(--cream);font-weight:700}
+.hm .seg{display:flex;background:#ece6d6;border-radius:999px;padding:3px;margin-bottom:12px}
+.hm .seg button{flex:1;border:0;background:none;padding:7px;border-radius:999px;font-weight:600;font-size:.88rem;color:var(--muted)}
+.hm .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.hm .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;z-index:2147483601;font-size:.9rem;max-width:90vw;text-align:center}
+.hm ul,.hm ol{margin:.4em 0}
+.hm details summary{list-style:revert}
