@@ -295,6 +295,7 @@ export function mountHatchMatch(el, opts = {}) {
     if (!S.sb) return toast("Photo ID works in the live app. Use the field key below.");
     if (!S.user) { if (opts.requireUser) { opts.requireUser(); return; } set({ view: "account" }); return toast("Sign in with your Fly Bench account to use photo ID."); }
     if (!S.pro && S.freeLeft === 0) return paywall("scans");
+    if (navigator.onLine === false) { S.keyOpen = true; render(); return toast("No signal here. Use the field key now; your photo stays on screen, so tap Identify again when you're back in signal."); }
     set({ busy: "ai" });
     try {
       const { data, error } = await S.sb.functions.invoke("bug-id", { body: {
@@ -359,12 +360,28 @@ export function mountHatchMatch(el, opts = {}) {
           length_mm: rec.mm, hook_size: rec.hook, water_type: rec.water, region: rec.region, id_source: rec.source, confidence: rec.confidence,
           fly_ids: rec.flies, notes: rec.note, lat, lng, conditions: rec.cond });
         if (error) throw error;
+        rec.synced = true; store.set("samples", S.samples);
         toast("Saved to your log and your Fly Bench account.");
-      } catch { toast("Saved on this device. Cloud save failed; it'll be here when you're back online."); }
+      } catch { toast("Saved on this device. It will sync to your account when you're back in signal."); }
     } else toast("Saved to your log on this device.");
   }
+  // Samples saved with no signal are uploaded the next time the app is online.
+  async function syncPending() {
+    if (!S.sb || !S.user || !S.pro || navigator.onLine === false) return;
+    const pend = S.samples.filter((r) => !r.synced && !r.cloud);
+    for (const r of pend) {
+      const { error } = await S.sb.from("hatch_samples").insert({ user_id: S.user.id, taken_at: r.at, taxon_id: r.taxon, stage: r.stage, color: r.color,
+        length_mm: r.mm, hook_size: r.hook, water_type: r.water, region: r.region, id_source: r.source, confidence: r.confidence,
+        fly_ids: r.flies || [], notes: r.note || "", conditions: r.cond || null });
+      if (error) break;
+      r.synced = true;
+    }
+    if (pend.length) { store.set("samples", S.samples); toast(`Synced ${pend.filter((r) => r.synced).length} saved sample(s) to your account.`); }
+  }
+  addEventListener("online", () => { syncPending().then(loadCloud); });
   async function loadCloud() {
     if (!S.sb || !S.user) return;
+    await syncPending().catch(() => {});
     const { data } = await S.sb.from("hatch_samples").select("*").order("taken_at", { ascending: false }).limit(200);
     S.cloud = data || []; render();
   }

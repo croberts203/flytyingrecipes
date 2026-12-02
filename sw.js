@@ -2,8 +2,10 @@
 // The app's own pages and scripts: network first (so fixes show up right away), saved copy when offline.
 // Icons and outside libraries (pinned versions): saved copy first.
 // Account data (Supabase) is never cached here.
-const CACHE = "flybench-v36"; // bump to clear old copies on every phone
-const SHELL = ["/", "/index.html", "/flycats.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/privacy.html"];
+const CACHE = "flybench-v37"; // bump to clear old copies on every phone
+const SHELL = ["/", "/index.html", "/flycats.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/privacy.html",
+  // Hatch Match works at the river with no signal: field key, measuring, guide and the saved log.
+  "/hatchmatch/data.js", "/hatchmatch/hatchmatch.js", "/hatchmatch/hatchmatch.css", "/billing.js", "/hatch/grid/"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
