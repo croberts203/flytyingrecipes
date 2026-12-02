@@ -21,6 +21,9 @@
   let web = null, webUser = null;
   const emit = () => subs.forEach((f) => { try { f(state); } catch (e) { console.error(e); } });
   const native = () => !!(window.FBNative && window.FBNative.purchase);
+  // Inside a phone/store app that can't take store payments (an older Fly Bench build, or Fish Bite Forecast's app),
+  // never fall back to web checkout: Apple and Google require their own billing in apps from their stores.
+  const wrapperNoBilling = () => !native() && !!(window.FBNative || window.ReactNativeWebView);
 
   async function refresh() {
     if (!ctx.sb || !ctx.user) { Object.assign(state, { pro: false, freeLeft: null, expiresAt: null }); emit(); return state; }
@@ -41,6 +44,7 @@
   async function settle() { for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 2500)); await refresh(); if (state.pro && !state.optimistic) return; } }
 
   async function webSdk() {
+    if (wrapperNoBilling()) throw new Error("Upgrading isn't available in this version of the app. If you already have Hatch Match Pro, sign in and it unlocks here too.");
     if (!CFG.webKey) throw new Error("Hatch Match Pro opens on the web soon. In the meantime it's available in the Fly Bench phone app.");
     const mod = await import(CFG.sdkUrl);
     const P = mod.Purchases || mod.default?.Purchases || mod.default;
@@ -64,7 +68,7 @@
       if (native() && window.FBNative.offerings) {
         const o = await window.FBNative.offerings({ offering: CFG.offering, userId: ctx.user?.id });
         if (o && (o.monthly || o.annual)) state.prices = { monthly: o.monthly?.price || null, annual: o.annual?.price || null, trial: o.trial ?? null };
-      } else if (CFG.webKey && ctx.user) {
+      } else if (CFG.webKey && ctx.user && !wrapperNoBilling()) {
         const p = await webPackages();
         state.prices = { monthly: pkgPrice(p.monthly), annual: pkgPrice(p.annual) };
       }
@@ -99,7 +103,7 @@
     if (!ctx.user) { ctx.requireUser?.(); return; }
     try {
       if (native() && window.FBNative.restore) await window.FBNative.restore({ userId: ctx.user.id });
-      else if (CFG.webKey) await (await webSdk()).getCustomerInfo();
+      else if (CFG.webKey && !wrapperNoBilling()) await (await webSdk()).getCustomerInfo();
       await refresh();
       ctx.toast(state.pro ? "Hatch Match Pro is active." : "No active subscription found for this account.");
     } catch (e) { ctx.toast(String(e?.message || e)); }
@@ -121,6 +125,6 @@
     on(fn) { subs.add(fn); return () => subs.delete(fn); },
     refresh, loadPrices, purchase, restore, manage,
     platform: () => (native() ? window.FBNative.platform : "web"),
-    canBuy: () => native() || !!CFG.webKey,
+    canBuy: () => native() || (!wrapperNoBilling() && !!CFG.webKey),
   };
 })();

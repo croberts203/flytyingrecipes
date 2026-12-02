@@ -38,8 +38,22 @@ export function mountHatchMatch(el, opts = {}) {
     id: null, stage: null, color: null, keyAt: "start", keyTrail: [], busy: "", msg: "",
     samples: store.get("samples", []), cloud: [], guideQ: "", guideGroup: "",
     cond: { sky: "", airF: null, wind: null, rain48: null, clarity: store.get("clarity", "clear"), flow: store.get("flow", "normal"), waterF: null, light: "", auto: false, loading: false },
+    // A host app can hand over conditions it already knows (Fish Bite Forecast does): sky, clarity, light, waterF, airF, wind, source.
+    condFrom: "",
   };
   let canvasImg = null;
+  if (opts.region && H.REGIONS.some((r) => r.id === opts.region)) S.region = opts.region;
+  if (opts.water && WATER.some((w) => w[0] === opts.water)) S.water = opts.water;
+  if (opts.cond) {
+    const c = opts.cond, okSky = ["sun", "partly", "overcast", "rain", "storm"], okClar = ["clear", "slight", "stained", "muddy"], okLight = ["low", "flat", "bright", "dark"];
+    if (okSky.includes(c.sky)) S.cond.sky = c.sky;
+    if (okClar.includes(c.clarity)) { S.cond.clarity = c.clarity; S.cond.userClarity = true; }
+    if (okLight.includes(c.light)) { S.cond.light = c.light; S.cond.userLight = true; }
+    if (c.waterF != null && c.waterF !== "" && isFinite(c.waterF)) S.cond.waterF = Math.round(+c.waterF);
+    if (c.airF != null && isFinite(c.airF)) S.cond.airF = Math.round(+c.airF);
+    if (c.wind != null && isFinite(c.wind)) S.cond.wind = Math.round(+c.wind);
+    S.condFrom = c.source || "";
+  }
   const B = opts.billing || null;
   const locked = () => !S.pro && !!(S.sb || B);
   S.pro = !!B?.state.pro; S.freeLeft = B?.state.freeLeft ?? null; S.paywall = null; S.plan = "annual";
@@ -177,7 +191,7 @@ export function mountHatchMatch(el, opts = {}) {
     const wx = c.auto ? `<p class="small">From the forecast: <b>${esc((SKY.find((x) => x[0] === c.sky) || [, ""])[1])}</b>, ${c.airF}°F air, wind ${c.wind} mph, ${c.rain48}" of rain in the last 48 h.</p>` : "";
     return `<section class="card" id="hm-cond"><div class="row"><h2 class="grow">Today's conditions</h2>
         <button class="btn alt sm" id="hm-wx" ${c.loading ? "disabled" : ""}>${c.loading ? "Checking…" : c.auto ? "Refresh weather" : "Get my weather"}</button></div>
-      ${wx}
+      ${wx}${S.condFrom && !c.auto ? `<p class="small">Filled in from ${esc(S.condFrom)}. Change anything that's different at the water.</p>` : ""}
       <p class="lbl">Sky</p><div class="chips">${chips(SKY, "sky")}</div>
       <p class="lbl">Light</p><div class="chips">${LIGHT.map(([v, n]) => `<button class="chip ${c.light === v ? "on" : ""}" data-cond="light" data-val="${v}" data-ulight="1">${n}</button>`).join("")}</div>
       <p class="lbl">Water clarity</p><div class="chips">${chips(CLARITY, "clarity", true)}</div>
