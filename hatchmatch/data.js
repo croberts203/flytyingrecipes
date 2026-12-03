@@ -232,35 +232,34 @@
     highflow: [F(806, "Crane Fly Larva", "general"), F(115, "San Juan Worm", "general"), F(114, "Pat's Rubber Legs", "general")],
   };
 
-  /* Where to buy sampling gear. Mad River Outfitters is a Tie & Tide partner shop. */
-  // Gear for sampling and photographing bugs. Partner shop (Mad River Outfitters) first in each group.
+  // Where to buy gear for sampling and photographing bugs.
   // kind: "dish" = what goes under the phone for the photo, "net" = collecting, "cup" = carrying bugs home.
   const GEAR = [
-    { kind: "dish", name: "Entomology Kit (Wind River)", shop: "Mad River Outfitters", partner: true, price: "$49.95",
+    { kind: "dish", name: "Entomology Kit (Wind River)", shop: "Mad River Outfitters", price: "$49.95",
       url: "https://www.madriveroutfitters.com/product/entomology-kit/",
       what: "Comes with a petri dish: add a little water and the bugs, set it on the printed mm grid and shoot straight down. Also a collapsible seine, three glass vials, magnifier, thermometer, forceps and a bug guide." },
-    { kind: "dish", name: "Clear petri dishes, 90 × 15 mm (2 pack)", shop: "Home Science Tools", partner: false, price: "",
+    { kind: "dish", name: "Clear petri dishes, 90 × 15 mm (2 pack)", shop: "Home Science Tools", price: "",
       url: "https://www.homesciencetools.com/product/petri-dishes-polystyrene-2-pack/",
       what: "Flat, clear and shallow: the best way to photograph bugs for Hatch Match. The grid shows through the bottom, so the size reads right. Use a few mm of water." },
-    { kind: "dish", name: "Clear 4 oz specimen cups, screw lids (20 pack)", shop: "Walmart", partner: false, price: "about $13",
+    { kind: "dish", name: "Clear 4 oz specimen cups, screw lids (20 pack)", shop: "Walmart", price: "about $13",
       url: "https://www.walmart.com/ip/949030976",
       what: "Flat-bottomed and wide. Add an inch of water and a few bugs, set the cup on the mm grid and shoot straight down through the open top." },
-    { kind: "dish", name: "White tray and an ice-cube tray", shop: "Any dollar or hardware store", partner: false, price: "a few dollars",
+    { kind: "dish", name: "White tray and an ice-cube tray", shop: "Any dollar or hardware store", price: "a few dollars",
       url: "",
       what: "A white dish pan to dump the net into, and a white ice-cube tray to sort bugs by type before you move them to the clear dish for the photo." },
-    { name: "Insta-Seine", shop: "Mad River Outfitters", partner: true, price: "$24.95",
+    { name: "Insta-Seine", shop: "Mad River Outfitters", price: "$24.95",
       url: "https://www.madriveroutfitters.com/product/insta-seine/",
       what: "10 × 16 in collapsible seine with a white bullseye for judging bug color. Fits a chest pack." },
-    { name: "Landing Net Seine", shop: "Mad River Outfitters", partner: true, price: "$14.95",
+    { name: "Landing Net Seine", shop: "Mad River Outfitters", price: "$14.95",
       url: "https://www.madriveroutfitters.com/product/landing-net-seine/",
       what: "White mesh that clips over a trout-size landing net to turn it into a bug seine. The cheapest way to start." },
-    { name: "Student Grade Kick Net (LaMotte)", shop: "Forestry Suppliers", partner: false, price: "",
+    { name: "Student Grade Kick Net (LaMotte)", shop: "Forestry Suppliers", price: "",
       url: "https://www.forestry-suppliers.com/p/78012/36621/lamotte-student-grade-kick-net",
       what: "3 × 3 ft kick net for a full riffle sample. Add two 1¼ in wood dowels for poles." },
-    { kind: "cup", name: "Insect Bottles, ½ oz glass", shop: "Mad River Outfitters", partner: true, price: "from $6.50",
+    { kind: "cup", name: "Insect Bottles, ½ oz glass", shop: "Mad River Outfitters", price: "from $6.50",
       url: "https://www.madriveroutfitters.com/product/insect-bottles/",
       what: "Screw-cap glass bottles big enough for stoneflies and crane fly larvae. Tip the bug into a flat dish to photograph; the curved side of a bottle distorts size." },
-    { kind: "cup", name: "Clear snap-cap collecting vials (12 pack)", shop: "Home Science Tools", partner: false, price: "",
+    { kind: "cup", name: "Clear snap-cap collecting vials (12 pack)", shop: "Home Science Tools", price: "",
       url: "https://www.homesciencetools.com/collecting-vials-styrene-3-dram-12-pack",
       what: "Light plastic vials for carrying small nymphs and midges back to the truck or the vise." },
   ];

@@ -224,9 +224,9 @@ export function mountHatchMatch(el, opts = {}) {
   function gearCard() {
     return `<section class="card" id="hm-gear"><h3>Gear for sampling bugs</h3>
       <p class="small muted">A seine or kick net, a white tray, and a clear flat-bottomed dish over the printed grid are all you need. Where to get them:</p>
-      ${["dish", "net", "cup"].map((kind) => `<p class="lbl">${kind === "dish" ? "Dishes and trays for the photo" : kind === "cup" ? "Bottles and vials to carry bugs home" : "Nets and seines"}</p><ul class="gear">${H.GEAR.filter((g) => (g.kind || "net") === kind).map((g) => `<li><div class="grow"><b>${esc(g.name)}</b>${g.partner ? ` <span class="pill">Tie &amp; Tide partner</span>` : ""}
+      ${["dish", "net", "cup"].map((kind) => `<p class="lbl">${kind === "dish" ? "Dishes and trays for the photo" : kind === "cup" ? "Bottles and vials to carry bugs home" : "Nets and seines"}</p><ul class="gear">${H.GEAR.filter((g) => (g.kind || "net") === kind).map((g) => `<li><div class="grow"><b>${esc(g.name)}</b>
         <div class="small muted">${esc(g.shop)}${g.price ? " · " + esc(g.price) : ""}</div><div class="small">${esc(g.what)}</div></div>
-        ${g.url ? `<a class="btn ${g.partner ? "brass" : "alt"} sm" href="${g.url}" target="_blank" rel="noopener">Shop</a>` : ""}</li>`).join("")}</ul>`).join("")}
+        ${g.url ? `<a class="btn alt sm" href="${g.url}" target="_blank" rel="noopener">Shop</a>` : ""}</li>`).join("")}</ul>`).join("")}
       <p class="small"><a href="${GRID_URL}" target="_blank" rel="noopener">Print the free mm grid</a></p></section>`;
   }
 
