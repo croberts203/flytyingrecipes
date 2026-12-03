@@ -223,8 +223,8 @@ export function mountHatchMatch(el, opts = {}) {
   }
   function gearCard() {
     return `<section class="card" id="hm-gear"><h3>Gear for sampling bugs</h3>
-      <p class="small muted">A seine or kick net, a white tray, and a clear flat-bottomed cup over a printed grid are all you need. Where to get them:</p>
-      ${["net", "cup"].map((kind) => `<p class="lbl">${kind === "cup" ? "Cups and vials to scan with your phone" : "Nets, seines and trays"}</p><ul class="gear">${H.GEAR.filter((g) => (g.kind || "net") === kind).map((g) => `<li><div class="grow"><b>${esc(g.name)}</b>${g.partner ? ` <span class="pill">Tie &amp; Tide partner</span>` : ""}
+      <p class="small muted">A seine or kick net, a white tray, and a clear flat-bottomed dish over the printed grid are all you need. Where to get them:</p>
+      ${["dish", "net", "cup"].map((kind) => `<p class="lbl">${kind === "dish" ? "Dishes and trays for the photo" : kind === "cup" ? "Bottles and vials to carry bugs home" : "Nets and seines"}</p><ul class="gear">${H.GEAR.filter((g) => (g.kind || "net") === kind).map((g) => `<li><div class="grow"><b>${esc(g.name)}</b>${g.partner ? ` <span class="pill">Tie &amp; Tide partner</span>` : ""}
         <div class="small muted">${esc(g.shop)}${g.price ? " · " + esc(g.price) : ""}</div><div class="small">${esc(g.what)}</div></div>
         ${g.url ? `<a class="btn ${g.partner ? "brass" : "alt"} sm" href="${g.url}" target="_blank" rel="noopener">Shop</a>` : ""}</li>`).join("")}</ul>`).join("")}
       <p class="small"><a href="${GRID_URL}" target="_blank" rel="noopener">Print the free mm grid</a></p></section>`;
@@ -398,7 +398,7 @@ export function mountHatchMatch(el, opts = {}) {
       <section class="card hm-hero">
         <div class="heroart">${H.art(H.taxon("heptageniidae"), { padTone: 0.6 })}</div>
         <h2>What's in the water?</h2>
-        <p class="muted">Flip a few rocks or kick the bottom upstream of a net. Drop the bugs into a white tray or flat dish over a <a href="${GRID_URL}" target="_blank" rel="noopener">printed mm grid</a> and shoot straight down. <a href="#hm-gear" id="hm-gearlink">Need cups or vials?</a></p>
+        <p class="muted">Flip a few rocks or kick the bottom upstream of a net. Drop the bugs into a white tray or flat dish over a <a href="${GRID_URL}" target="_blank" rel="noopener">printed mm grid</a> and shoot straight down. <a href="#hm-gear" id="hm-gearlink">Where to buy a tray or dish</a></p>
         <div class="row wrap gap">
           <label class="btn big file">${svg("scan")} Take photo<input type="file" accept="image/*" capture="environment" id="hm-cam"></label>
           <label class="btn alt big file">Choose photo<input type="file" accept="image/*" id="hm-pick"></label>
