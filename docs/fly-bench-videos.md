@@ -15,7 +15,7 @@ Voice text for every video is generated from the Voice column below into `tools/
 Store line: currently "Coming soon: Google Play · App Store · Microsoft Store". **Update it the day the store listings go live**
 (and re-render any video still in the edit).
 
-**Not in these videos:** Mad River Outfitters is shown only as an ordinary shop (Shop tab, gear links); never call any shop a partner.
+**Shops:** fly shops appear only as ordinary shops (Shop tab, gear links), with no special label.
 
 ---
 
