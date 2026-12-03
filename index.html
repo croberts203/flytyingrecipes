@@ -100,6 +100,37 @@ ol.steps img{width:100%;border-radius:10px;margin-top:8px}
 .tie-ref{margin:0 0 16px;display:flex;align-items:center;gap:12px}.tie-ref img{width:46%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#111}.tie-ref figcaption{font-size:.85rem;color:var(--muted)}
 .tie-mats{list-style:none;padding:0;margin:0}.tie-mats li{padding:10px 0;border-bottom:1px solid var(--line);font-size:1.1rem}.tie-mats label{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-size:inherit;margin:0}.tie-mats input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--navy)}
 .tie-done{width:96px;height:96px;margin:30px auto 10px;color:var(--slate)}.tie-done svg{width:100%;height:100%}.tie-body h2:has(+.tie-sub){text-align:center}
+.caught{border-left:4px solid var(--green)}.cg-n{font:800 1.3rem var(--head);color:var(--navy)}
+.tacard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}.tacard .grow{display:flex;flex-direction:column;gap:2px}
+.ta-pic{width:64px;height:64px;border-radius:12px;background:var(--cream) center/cover no-repeat;flex:none;display:grid;place-items:center;color:var(--slate)}.ta-pic svg{width:30px;height:30px}
+.ta-k{font:800 .72rem var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+.ta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ta-e{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.ta-e.hid{opacity:.5}.ta-e img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#111}
+.ta-e figcaption{padding:8px 10px}.ta-e .acts a{margin-right:10px;color:var(--muted)}
+.ta-heart{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 9px;cursor:pointer;color:var(--red);font-size:.9rem}.ta-heart.on{background:#fde8e8}.ta-heart:disabled{opacity:.6;cursor:default}
+.hs-row{display:flex;gap:10px;overflow-x:auto;margin:10px -4px 0;padding:0 4px 4px;scrollbar-width:none}.hs-row::-webkit-scrollbar{display:none}
+.hs-fly{flex:0 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px;cursor:pointer;color:var(--ink);font:inherit}
+.hs-fly b{font-size:.85rem;line-height:1.2}.hs-fly .small{font-size:.72rem;line-height:1.2}
+.hs-pic{width:100%;aspect-ratio:16/10;border-radius:10px;background:var(--cream) center/cover no-repeat;display:grid;place-items:center;color:var(--slate);margin-bottom:4px}.hs-pic svg{width:28px;height:28px}
+.hs-when{margin-top:auto;font:700 .7rem var(--head);color:var(--green);text-transform:uppercase;letter-spacing:.04em}
+.tonight{background:linear-gradient(180deg,#fbf3e2,var(--card))}
+.tn-stats{display:flex;gap:10px;margin-top:10px}.tn-stat{flex:1;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--ink)}
+.tn-stat b{display:block;font:800 1.6rem var(--head);color:var(--navy)}.tn-stat span{font-size:.8rem;color:var(--muted)}
+.tn-list{list-style:none;padding:0;margin:0}.tn-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+/* Step drawings that play: the new material fades in, the bobbin slides from where the thread started to where it stops. */
+.fd-play .fd-new{animation:fdIn .8s ease-out .25s both}
+.fd-play .fd-bob{animation:fdBob 1.7s cubic-bezier(.45,0,.3,1) .5s both}
+.fd-play .fd-run{stroke-dasharray:1;animation:fdRun 1.7s cubic-bezier(.45,0,.3,1) .5s both}
+.fd-play .fd-lab{animation:fdIn .5s ease-out 2.1s both}
+@keyframes fdIn{from{opacity:0}to{opacity:1}}
+@keyframes fdBob{from{transform:translateX(var(--fd-dx,0))}to{transform:none}}
+@keyframes fdRun{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.fd-play .fd-new,.fd-play .fd-bob,.fd-play .fd-run,.fd-play .fd-lab{animation:none}}
+.stepdraw{position:relative}.fd-replay{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:var(--card);color:var(--slate);border-radius:999px;font-size:.8rem;padding:4px 10px;cursor:pointer;opacity:.9}
+.tie-tools{position:absolute;right:52px;top:6px;display:flex;gap:4px}.tie-tools button{background:none;border:0;color:#fff;font-size:1.15rem;padding:6px 8px;cursor:pointer;opacity:.55;border-radius:8px}.tie-tools button.on{opacity:1;background:rgba(255,255,255,.16)}
+.tie-name{padding-right:150px}
+.tie-hint{font-size:.8rem;color:var(--muted);text-align:center;margin:6px 0 0}
+.tie-nav .btn.play{flex:0 0 auto;min-width:64px}
 .tie-nav{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}.tie-nav .btn{flex:1;font-size:1.05rem;padding:14px}
 .welcome{position:fixed;inset:0;z-index:2001;background:rgba(24,34,65,.72);display:flex;align-items:center;justify-content:center;padding:20px}
 .wcard{background:var(--paper);border-radius:28px;padding:28px 24px 22px;max-width:380px;width:100%;text-align:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -318,6 +349,11 @@ const ytEmbed = (u, cls="") => { const p = ytParse(u); if(!p) return "";
 const commonsUrl = (u, w) => u && /^https:\/\/commons\.wikimedia\.org\//.test(u) ? u.replace(/width=\d+/, "width="+w) : u && /^https:\/\/app\.flytyingrecipes\.org\/img\//.test(u) ? u : null;
 const photoCredit = f => /^Illustration/i.test(f.photo_credit||"") ? `<p class="small muted credit">Illustration by Fly Bench showing the general look of the pattern. Have a photo of yours? Share it and we'll swap it in.</p>` : f.photo_credit && f.photo_source_url ? `<p class="small muted credit">Photo: <a href="${esc(f.photo_source_url)}" target="_blank" rel="noopener">${esc(f.photo_credit.replace(/, (CC .*|public domain)$/i,""))}</a>, ${f.photo_license_url?`<a href="${esc(f.photo_license_url)}" target="_blank" rel="noopener">${esc((f.photo_credit.match(/CC [^,]+$/)||["license"])[0])}</a>`:"public domain"}, via Wikimedia Commons. Example of the pattern, not tied by Fly Bench.</p>` : "";
 /* Original step drawing (flydiagram.js) for steps without a photo */
+// Step drawings in the recipe list play once as they scroll into view.
+function playWhenSeen(root){ const ds=root.querySelectorAll(".stepdraw:not(.fd-play)"); if(!ds.length) return;
+  if(!("IntersectionObserver" in window)){ ds.forEach(d=>d.classList.add("fd-play")); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("fd-play"); io.unobserve(e.target); } }),{threshold:.6});
+  ds.forEach(d=>io.observe(d)); }
 const stepDrawing = (f, i, cls="") => { try{ return window.FlyDiagram && (f.fly_steps||[]).length ? `<div class="stepdraw ${cls}">${FlyDiagram.svg(f, i)}</div>` : ""; }catch(e){ return ""; } };
 const flyThumb = f => flyPhotoUrl(f.cover_photo_path) || commonsUrl(f.photo_url, 400) || ytThumb(f.youtube_url) || ytThumb([...(f.fly_steps||[])].sort((a,b)=>a.step_no-b.step_no).find(x=>x.youtube_url)?.youtube_url);
 const uid = () => crypto.randomUUID();
@@ -487,8 +523,10 @@ function useMaterials(f, count=1){
     toast(low ? `Bench updated. ${low} ${low===1?"item is":"items are"} running low: see Materials › Low / out.` : "Bench updated.", 4000);
     if(S.tab==="inventory") renderInventory(); };
 }
-function missingCount(f){ if(!S.user) return 99; return (f.fly_materials||[]).filter(m=>{ const st=matStatus(m); return !(st==="have" || (st==="maybe" && SUBBABLE.has(m.category))); }).length; }
-function canTie(f){ if(!S.user) return false; const mats=f.fly_materials||[]; return mats.length>0 && mats.every(m => { const st=matStatus(m); return st==="have" || (st==="maybe" && SUBBABLE.has(m.category)); }); }
+// Optional extras ("Bead or cone (optional)") and back-references ("Same mix as the tail") never block a fly.
+const optionalMat = m => /\boptional\b|^same\b|^as (above|for)\b|\bif (you like|wanted|using)\b/i.test(m.material_text||"");
+function missingCount(f){ if(!S.user) return 99; return (f.fly_materials||[]).filter(m=>!optionalMat(m)).filter(m=>{ const st=matStatus(m); return !(st==="have" || (st==="maybe" && SUBBABLE.has(m.category))); }).length; }
+function canTie(f){ if(!S.user) return false; const mats=f.fly_materials||[]; return mats.length>0 && mats.every(m => optionalMat(m) || (()=>{ const st=matStatus(m); return st==="have" || (st==="maybe" && SUBBABLE.has(m.category)); })()); }
 
 /* ---------------- auth ---------------- */
 async function refreshUser(){ await refreshUserCore(); await loadFavs().catch(()=>{}); }
@@ -717,6 +755,23 @@ function openFilters(){
 // Hook sizes like "#12–18 dry", "2/0", "#4–10". Bigger hooks have smaller numbers; aught sizes count as big.
 function hookBand(f, band){ const t=(f.hook_sizes||""); const nums=[...t.matchAll(/(\d+)\/0|#?(\d+)/g)].map(m=>m[1]?-Number(m[1]):Number(m[2])).filter(n=>n<=32); if(!nums.length) return true;
   const lo=Math.min(...nums), hi=Math.max(...nums); if(band==="big") return lo<=8; if(band==="mid") return hi>=10 && lo<=16; if(band==="small") return hi>=18; return true; }
+/* ---------- Tonight at the bench: what the tyer can tie now, and the one material that unlocks the most more ---------- */
+function benchTonight(F){
+  if(!S.user || !S.inventory.length || !S.flies || F.q || F.canTie || F.almost || F.mine || F.favs) return "";
+  let ready=0; const away=new Map();
+  for(const f of S.flies){ const ms=f.fly_materials||[]; if(!ms.length) continue;
+    const miss=ms.filter(m=>!optionalMat(m)).filter(m=>{ const st=matStatus(m); return !(st==="have" || (st==="maybe" && SUBBABLE.has(m.category))); });
+    if(!miss.length){ ready++; continue; }
+    if(miss.length!==1) continue;
+    const m=miss[0], key=words(m.material_text.replace(/\(.*?\)/g," ")).slice(0,3).join(" ")||m.material_text.toLowerCase();
+    const g=away.get(key)||{m, n:0, names:[]}; g.n++; if(g.names.length<3) g.names.push(f.name); away.set(key,g); }
+  const oneAway=[...away.values()].reduce((a,g)=>a+g.n,0);
+  if(!ready && !oneAway) return "";
+  const top=[...away.values()].sort((a,b)=>b.n-a.n).slice(0,3);
+  return `<div class="card tonight"><div class="row"><h3 class="grow">Tonight at the bench</h3><span class="small muted">from your materials</span></div>
+    <div class="tn-stats"><button class="tn-stat" id="tnReady"><b>${ready.toLocaleString()}</b><span>${ready===1?"fly":"flies"} you can tie now</span></button><button class="tn-stat" id="tnAway"><b>${oneAway.toLocaleString()}</b><span>one material away</span></button></div>
+    ${top.length?`<div class="small muted" style="margin:10px 0 4px">Pick up one of these to unlock the most:</div><ul class="tn-list">${top.map(g=>`<li><span class="grow"><b>${esc(g.m.material_text)}</b><br><span class="small muted">${g.n} more ${g.n===1?"fly":"flies"}: ${g.names.map(esc).join(", ")}${g.n>g.names.length?"…":""}</span></span>${buyLink({ label:g.m.material_text, material_id:g.m.material_id||null, category:g.m.category||"other" })}</li>`).join("")}</ul>`:""}</div>`;
+}
 async function renderFlies(){
   if(!S.flies){ view.innerHTML=`<div class="empty"><span class="spinner"></span></div>`; await loadFlies(); }
   const F = S.flyFilter;
@@ -769,6 +824,9 @@ async function renderFlies(){
     </div>
     <div class="chips cats" id="fcats" aria-label="Categories"><span class="chip ${!F.cat?"on":""}" data-cat="">All flies</span>${FlyCats.CATS.filter(c=>CI.counts[c.k]).map(c=>`<span class="chip ${F.cat===c.k?"on":""}" data-cat="${c.k}">${c.label}<span class="n">${CI.counts[c.k].n}</span></span>`).join("")}</div>
     ${F.cat && (FlyCats.CATS.find(c=>c.k===F.cat)?.subs||[]).some(x=>CI.counts[F.cat]?.subs[x[0]]) ? `<div class="chips subs" id="fsubs"><span class="chip ${!F.sub?"on":""}" data-sub="">All ${esc(FlyCats.label(F.cat).toLowerCase())}</span>${FlyCats.CATS.find(c=>c.k===F.cat).subs.filter(x=>CI.counts[F.cat].subs[x[0]]).map(x=>`<span class="chip ${F.sub===x[0]?"on":""}" data-sub="${x[0]}">${x[1]}<span class="n">${CI.counts[F.cat].subs[x[0]]}</span></span>`).join("")}</div>` : ""}
+    ${benchTonight(F)}
+    ${!F.q && !F.canTie && !F.almost && !F.favs && !F.mine ? `<div id="taCard"></div>` : ""}
+    ${hatchSoon(F)}
     ${F.species?forecastLink(speciesById(Number(F.species))):""}
     ${isFreshView(F) && window.HM ? `<button class="card hmcard" id="hmOpen"><span class="hmart">${HM.art(HM.taxon("heptageniidae"),{padTone:.6})}</span><span class="grow"><b>Hatch Match</b><span class="small">Photograph the bugs in your river. Get the flies to tie for today's weather, light and water.</span></span><span class="btn sm brass">Scan</span></button>` : ""}
     <p class="small muted">${list.length.toLocaleString()} ${list.length===1?"fly":"flies"}${list.length!==(S.flies||[]).length?` of ${(S.flies||[]).length.toLocaleString()}`:" in the library"}</p>
@@ -785,6 +843,11 @@ async function renderFlies(){
   const cr=$("#fcats"); if(cr){ cr.scrollLeft=renderFlies.cl||0; cr.querySelectorAll("[data-cat]").forEach(c=>c.onclick=()=>{ renderFlies.cl=cr.scrollLeft; renderFlies.sbl=0; F.cat=c.dataset.cat; F.sub=""; renderFlies(); }); }
   const sr=$("#fsubs"); if(sr){ sr.scrollLeft=renderFlies.sbl||0; sr.querySelectorAll("[data-sub]").forEach(c=>c.onclick=()=>{ renderFlies.cl=cr?.scrollLeft||0; renderFlies.sbl=sr.scrollLeft; F.sub=c.dataset.sub; renderFlies(); }); }
   if($("#fcan")) $("#fcan").onclick=()=>{ F.canTie=!F.canTie; renderFlies(); };
+  if($("#tnReady")) $("#tnReady").onclick=()=>{ F.canTie=true; renderFlies(); };
+  if($("#tnAway")) $("#tnAway").onclick=()=>{ F.almost=true; F.sort=F.sort||""; renderFlies(); };
+  if(view.querySelector(".tonight")) wireBuyLinks(view.querySelector(".tonight"));
+  if($("#taCard")) taCard($("#taCard"));
+  view.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>openFly(Number(b.dataset.hs)));
   if($("#fmine")) $("#fmine").onclick=()=>{ F.mine=!F.mine; renderFlies(); };
   if($("#ffav")) $("#ffav").onclick=()=>{ F.favs=!F.favs; renderFlies(); };
   if($("#ffilt")) $("#ffilt").onclick=openFilters;
@@ -823,9 +886,10 @@ function openFly(id){
     <div>${sp.map(x=>`<span class="tag">${esc(x.common_name)}</span>`).join("")}${(()=>{ const c=FlyCats.catOf(f); if(c==="other") return ""; return [`<a href="#" class="tag" data-gocat="${c}" data-gosub="">${esc(FlyCats.label(c))}</a>`, ...FlyCats.subsOf(f,c).map(x=>`<a href="#" class="tag" data-gocat="${c}" data-gosub="${x}">${esc(FlyCats.label(c,x))}</a>`)].join(""); })()}</div>
     ${creatorBlock(f)}
     ${f.description?`<p>${esc(f.description)}</p>`:""}
-    ${steps.length||S.user?`<div class="row" style="gap:8px;margin:12px 0 4px">${steps.length?`<button class="btn grow" id="tieF">▶ Start tying, step by step</button>`:""}${S.user?`<button class="btn alt${steps.length?"":" grow"}" id="tiedF">✓ I tied this</button>`:""}</div>`:""}
+    ${steps.length||S.user?`<div class="row" style="gap:8px;margin:12px 0 4px">${steps.length?`<button class="btn grow" id="tieF">▶ Start tying, step by step</button>`:""}${S.user?`<button class="btn alt${steps.length?"":" grow"}" id="tiedF">✓ I tied this</button>`:""}</div>${steps.length>1&&steps.some(x=>!x.photo_path)?`<button class="btn sm alt" id="playF" style="margin:0 0 8px">🎬 Watch it come together (${steps.length} steps)</button>`:""}`:""}
     ${f.imitates||f.hatch?`<div class="card hatchcard"><h3>Hatch &amp; entomology</h3>${f.imitates?`<p class="small" style="margin:6px 0 0"><b>Imitates:</b> ${esc(f.imitates)}</p>`:""}${f.hatch?`<p class="small" style="margin:6px 0 0"><b>When:</b> ${esc(f.hatch)}</p>`:""}</div>`:""}
     ${f.fishing_tips?`<div class="card"><h3>How to fish it</h3><p class="small" style="margin:6px 0 0">${esc(f.fishing_tips)}</p></div>`:""}
+    <div id="caughtOn"></div>
     <div class="card"><div class="row"><h3 class="grow">Materials</h3>${S.user?`<span class="small muted">vs. your bench</span>`:""}</div>
       <ul style="list-style:none;padding:0;margin:8px 0 0">${mats.map(m=>{ const st=matStatus(m); const ph=catPhotoUrl(m.category,96); return `<li style="padding:5px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px"><span class="matthumb sm">${ph?`<img src="${ph}" alt="" loading="lazy">`:FLY_ICON}</span><span>${st?`<span class="dot ${st}"></span>`:""}<b>${esc(m.part||"")}</b>${m.part?": ":""}${esc(m.material_text)}</span><span style="margin-left:auto;flex:none">${buyLink({ label:(m.part&&!/hook|thread|bead|eyes|wire/i.test(m.material_text)&&/^(hook|thread|bead|eyes|wire)$/i.test(m.part)?m.part+" ":"")+m.material_text, material_id:m.material_id||null, category:m.category||"other" })}</span></li>`; }).join("")}</ul><p class="small muted" style="margin:6px 0 0">Material pictures show the type of material. <a href="#" class="matCred">Photo credits</a></p>
       ${S.user && S.inventory.length?`<p class="small muted" style="margin:8px 0 0"><span class="dot have"></span>have <span class="dot maybe" style="margin-left:8px"></span>have something similar <span class="dot need" style="margin-left:8px"></span>need</p>`:""}
@@ -842,6 +906,9 @@ function openFly(id){
   $("#closeF",s).onclick=()=>s.remove();
   loadComments(f, s);
   if($("#tieF",s)) $("#tieF",s).onclick=()=>tieMode(f);
+  if($("#playF",s)) $("#playF",s).onclick=()=>tieMode(f,{auto:true, start:1});
+  playWhenSeen(s);
+  caughtOn(f, s);
   if($("#tiedF",s)) $("#tiedF",s).onclick=()=>useMaterials(f,1);
   history.replaceState(null,"",location.pathname+location.search+"#fly="+f.id);
   new MutationObserver((_,o)=>{ if(!s.isConnected){ o.disconnect(); if(location.hash==="#fly="+f.id) history.replaceState(null,"",location.pathname+location.search); } }).observe(document.body,{childList:true});
@@ -862,6 +929,124 @@ function openFly(id){
   s.querySelectorAll("[data-gocat]").forEach(a=>a.onclick=e=>{ e.preventDefault(); s.remove(); Object.assign(S.flyFilter,{cat:a.dataset.gocat, sub:a.dataset.gosub}); renderFlies.cl=0; renderFlies.sbl=0; if(S.tab!=="flies") setTab("flies"); else renderFlies(); window.scrollTo(0,0); });
   s.querySelectorAll("[data-openfly]").forEach(a=>a.onclick=e=>{ e.preventDefault(); s.remove(); openFly(Number(a.dataset.openfly)); });
   if($("#copyNeed",s)) $("#copyNeed",s).onclick=async()=>{ const txt=`${f.name} – need:\n`+needList.map(m=>`• ${m.material_text}`).join("\n"); try{ await navigator.clipboard.writeText(txt); toast("Shopping list copied"); }catch{ sheet(`<h3>Shopping list</h3><textarea style="min-height:180px">${esc(txt)}</textarea>`); } };
+}
+
+/* ---------- Caught on this fly: totals from everyone's fish logs (counts only; hidden until 3+ catches from 2+ anglers) ---------- */
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+async function caughtOn(f, s){
+  const el=$("#caughtOn",s); if(!el) return;
+  const { data, error } = await sb.rpc("fly_catch_stats", { p_fly_id:f.id });
+  if(error || !data || !data.total || !s.isConnected) return;
+  const sp=(data.species||[]).map(x=>({ n:x.n, name:(speciesById(x.species_id)?.common_name||"").replace(/ \(.+\)/,"") })).filter(x=>x.name);
+  el.innerHTML=`<div class="card caught"><div class="row"><h3 class="grow">🎣 Caught on this fly</h3><span class="small muted">Fly Bench fish logs</span></div>
+    <p style="margin:6px 0 0"><b class="cg-n">${Number(data.total).toLocaleString()}</b> fish logged by ${Number(data.anglers).toLocaleString()} anglers${data.last30?` · <b>${data.last30}</b> in the last 30 days`:""}</p>
+    ${sp.length?`<div style="margin-top:6px">${sp.map(x=>`<span class="tag">${esc(x.name)} · ${x.n}</span>`).join("")}</div>`:""}
+    ${(data.months||[]).length?`<p class="small muted" style="margin:6px 0 0">Best months: ${data.months.map(m=>MONTHS[m-1]).filter(Boolean).join(", ")}</p>`:""}
+    ${S.user?`<p class="small" style="margin:8px 0 0"><a href="#" id="cgLog">Caught one on it? Log it</a></p>`:""}</div>`;
+  if($("#cgLog",el)) $("#cgLog",el).onclick=e=>{ e.preventDefault(); document.querySelectorAll(".sheet").forEach(x=>x.remove()); setTab("log"); };
+}
+
+/* ---------- Hatching soon: flies whose season starts this month or in the next two (from each recipe's "When" text) ----------
+   Reads month names and seasons ("April–June", "Late spring", "Summer–fall"); skips all-year and very broad windows.
+   Seasons are northern-hemisphere. */
+const MON_RE=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?/;
+const SEASON_M={spring:[2,3,4], summer:[5,6,7], fall:[8,9,10], autumn:[8,9,10], winter:[11,0,1]};
+function hatchMonths(text){
+  const t=String(text||"").toLowerCase(); if(!t || /all (year|season)|year.?round/.test(t)) return null;
+  const mon=w=>["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(w.slice(0,3));
+  // one point in time: a month, or a season with early/mid/late
+  const point=(seg,end)=>{ seg=seg.trim(); const m=seg.match(MON_RE); if(m) return [mon(m[1])];
+    const sm=seg.match(/\b(early|mid|late)?[- ]?(spring|summer|fall|autumn|winter)\b/); if(!sm) return null; const ms=SEASON_M[sm[2]];
+    return sm[1]==="early"?[ms[0]]:sm[1]==="mid"?[ms[1]]:sm[1]==="late"?[ms[2]]:ms; };
+  const head=t.split(/[,;(]/)[0].replace(/\b(early|mid|late)-/g,"$1 ");
+  const parts=head.split(/\s*(?:–|—|-|\bto\b|\bthrough\b|\binto\b)\s*/).filter(Boolean);
+  const a=point(parts[0]); if(!a) return null;
+  const b=parts.length>1 ? point(parts[parts.length-1]) : null;
+  const start=a[0], end=b ? b[b.length-1] : a[a.length-1];
+  const len=((end-start+12)%12)+1;
+  if(len>5) return null;
+  const months=new Set(); for(let i=0;i<len;i++) months.add((start+i)%12);
+  return { start, end, months, len };
+}
+function hatchSoon(F){
+  if(F.q || F.canTie || F.almost || F.favs || F.mine || F.water==="salt" || !S.flies) return "";
+  const now=new Date().getMonth(), dist=m=>(m-now+12)%12;
+  const list=S.flies.map(f=>({ f, h:hatchMonths(f.hatch) })).filter(x=>x.h && x.f.water_type!=="salt" && dist(x.h.start)<=2)
+    .sort((a,b)=>dist(a.h.start)-dist(b.h.start) || (canTie(b.f)?1:0)-(canTie(a.f)?1:0) || (S.favs.has(b.f.id)?1:0)-(S.favs.has(a.f.id)?1:0) || (b.f.youtube_url?1:0)-(a.f.youtube_url?1:0) || a.h.len-b.h.len);
+  if(!list.length) return "";
+  const when=h=>dist(h.start)===0?"starts now":`from ${MONTHS[h.start]}`;
+  const top=list.slice(0,8);
+  return `<div class="card hsoon"><div class="row"><h3 class="grow">Coming into season</h3><span class="small muted">tie them before the hatch</span></div>
+    <div class="hs-row">${top.map(({f,h})=>{ const img=flyThumb(f); return `<button class="hs-fly" data-hs="${f.id}"><span class="hs-pic" style="${img?`background-image:url('${img}')`:""}">${img?"":FLY_ICON}</span><b>${esc(f.name)}</b><span class="small muted">${esc(f.imitates?f.imitates.split(/[,;(]/)[0]:"")}</span><span class="hs-when">${when(h)}</span></button>`; }).join("")}</div>
+    ${list.length>top.length?`<p class="small muted" style="margin:6px 0 0">${list.length-top.length} more coming into season.</p>`:""}</div>`;
+}
+
+/* ---------- Tie-along of the month: everyone ties the same fly, posts a photo, hearts favourites ----------
+   Data: tiealong_rounds / tiealong_entries / tiealong_votes, read through the tiealong_current() function,
+   which also picks this month's fly the first time anyone opens it. Photos go in the public fly-photos bucket. */
+const TA={ data:null, at:0 };
+async function taLoad(force){
+  if(!force && TA.data && Date.now()-TA.at<60000) return TA.data;
+  const { data, error } = await sb.rpc("tiealong_current");
+  if(error || !data || !data.round) return null;
+  TA.data=data; TA.at=Date.now(); return data;
+}
+const taMonth = d => new Date(d.round.month+"T12:00:00").toLocaleString(undefined,{month:"long"});
+const taFly = d => S.flies?.find(x=>x.id===d.round.fly_id);
+function taEntryButton(f){ const d=TA.data; return d && d.round.fly_id===f.id && !d.entries.some(e=>e.mine) ? `<button class="btn alt" id="tTA">📸 Post it to the tie-along</button>` : ""; }
+async function taCard(el){
+  const d=await taLoad(); const f=d && taFly(d); if(!f || !el.isConnected) return;
+  const img=flyThumb(f), n=d.entries.length;
+  el.innerHTML=`<button class="card tacard" id="taOpen"><span class="ta-pic" style="${img?`background-image:url('${img}')`:""}">${img?"":FLY_ICON}</span>
+    <span class="grow"><span class="ta-k">${esc(taMonth(d))} tie-along</span><b>${esc(f.name)}</b><span class="small">${n?`${n} ${n===1?"tyer has":"tyers have"} posted theirs. Add yours and heart your favourites.`:"Tie this month's fly, post a photo and see everyone else's."}</span></span>
+    <span class="btn sm brass">${n?"See ties":"Join"}</span></button>`;
+  $("#taOpen",el).onclick=()=>openTieAlong();
+}
+async function openTieAlong(opt={}){
+  const s=sheet(`<div id="taBody"><p class="small muted"><span class="spinner"></span></p></div>`);
+  const draw=async(force)=>{ const d=await taLoad(force), body=$("#taBody",s); if(!s.isConnected) return;
+    if(!d){ body.innerHTML=`<h2>Tie-along</h2><p class="small muted">Couldn't load this month's tie-along. Try again in a minute.</p>`; return; }
+    if(!S.flies) await loadFlies();
+    const f=taFly(d), mine=d.entries.find(e=>e.mine);
+    body.innerHTML=`<div class="ta-k">${esc(taMonth(d))} tie-along</div><h2 style="margin:2px 0 6px">${esc(f?.name||"This month's fly")}</h2>
+      <p class="small" style="margin:0 0 10px">${esc(d.round.blurb||"Everyone ties the same fly this month. Tie yours, snap a photo on a plain background and post it. Heart the ties you like best.")}</p>
+      ${f?`<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn grow" id="taTie">▶ Tie it step by step</button><button class="btn alt" id="taRec">Recipe</button></div>`:""}
+      ${!S.user?`<div class="card"><p class="small" style="margin:0"><a href="#" id="taSign">Sign in</a> to post your tie and heart others.</p></div>`
+        : mine?"" : `<div class="card ta-form"><h3>Post your tie</h3><div class="photo-pick"><img id="taPrev" class="hide" alt=""><input type="file" accept="image/*" id="taFile"></div>
+          <input type="text" id="taCap" maxlength="280" placeholder="Anything to add? Hook size, a swap you made… (optional)" style="margin-top:8px">
+          <p class="small muted" style="margin:6px 0 0">Only post a photo of a fly you tied. Everyone can see it.</p>
+          <button class="btn" id="taPost" style="margin-top:8px;width:100%">Post to the tie-along</button></div>`}
+      <h3 style="margin:14px 0 8px">${d.entries.length?`${d.entries.length} ${d.entries.length===1?"tie":"ties"} so far`:"No ties yet. Be the first!"}</h3>
+      <div class="ta-grid">${d.entries.map(e=>`<figure class="ta-e${e.hidden?" hid":""}" data-e="${e.id}"><img loading="lazy" src="${flyPhotoUrl(e.photo_path)}" alt="${esc(e.name)}'s ${esc(f?.name||"fly")}">
+        <figcaption><div class="row"><b class="grow">${esc(e.name)}</b><button class="ta-heart${e.voted?" on":""}" data-v="${e.id}" ${e.mine?"disabled title=\"Your tie\"":""} aria-pressed="${!!e.voted}">${e.voted?"♥":"♡"} ${e.votes||""}</button></div>
+        ${e.caption?`<div class="small">${esc(e.caption)}</div>`:""}
+        <div class="acts small">${e.mine?`<a href="#" data-edel="${e.id}">Delete</a>`:S.user?`<a href="#" data-erep="${e.id}">Report</a>`:""}${S.profile?.is_admin&&!e.mine?`<a href="#" data-ehide="${e.id}" data-h="${e.hidden?1:0}">${e.hidden?"Unhide":"Hide"}</a>`:""}${e.hidden?` · hidden`:""}</div></figcaption></figure>`).join("")}</div>
+      <button class="btn alt" style="width:100%;margin-top:12px" id="taClose">Close</button>`;
+    $("#taClose",s).onclick=()=>s.remove();
+    if($("#taSign",s)) $("#taSign",s).onclick=e=>{ e.preventDefault(); s.remove(); openAuth(); };
+    if($("#taTie",s)) $("#taTie",s).onclick=()=>{ s.remove(); tieMode(f); };
+    if($("#taRec",s)) $("#taRec",s).onclick=()=>{ s.remove(); openFly(f.id); };
+    const file=$("#taFile",s);
+    if(file){ file.onchange=()=>{ const fl=file.files[0]; const pv=$("#taPrev",s); if(fl){ pv.src=URL.createObjectURL(fl); pv.classList.remove("hide"); } };
+      if(opt.enter){ opt.enter=false; $(".ta-form",s)?.scrollIntoView({block:"center"}); }
+      $("#taPost",s).onclick=async()=>{ const fl=file.files[0]; if(!fl) return toast("Pick a photo of your tie first.");
+        const b=$("#taPost",s); b.disabled=true; b.textContent="Uploading…";
+        try{ const path=await uploadPhoto("fly-photos", fl, 1400);
+          const { error } = await sb.from("tiealong_entries").insert({ round_id:d.round.id, photo_path:path, caption:$("#taCap",s).value.trim().slice(0,280)||null });
+          if(error){ sb.storage.from("fly-photos").remove([path]); throw error; }
+          toast("Posted! Thanks for tying along."); window.Stats?.event?.("tiealong_post"); draw(true);
+        }catch(e){ b.disabled=false; b.textContent="Post to the tie-along"; toast(/duplicate|unique/i.test(e?.message||"")?"You've already posted this month.":"Couldn't post it. Please try again.",3500); } }; }
+    s.querySelectorAll("[data-v]").forEach(btn=>btn.onclick=async()=>{ if(!requireUser()) return; const id=+btn.dataset.v, e=d.entries.find(x=>x.id===id); btn.disabled=true;
+      const { error } = e.voted ? await sb.from("tiealong_votes").delete().eq("entry_id",id).eq("user_id",S.user.id) : await sb.from("tiealong_votes").insert({ entry_id:id });
+      if(error) toast("Couldn't save that."); else { e.voted=!e.voted; e.votes=(e.votes||0)+(e.voted?1:-1); navigator.vibrate?.(8); }
+      btn.disabled=false; btn.classList.toggle("on",!!e.voted); btn.setAttribute("aria-pressed",!!e.voted); btn.textContent=`${e.voted?"♥":"♡"} ${e.votes||""}`; });
+    s.querySelectorAll("[data-edel]").forEach(a=>a.onclick=async ev=>{ ev.preventDefault(); if(!confirm("Delete your tie-along photo?")) return; const e=d.entries.find(x=>x.id===+a.dataset.edel);
+      const { error } = await sb.from("tiealong_entries").delete().eq("id",e.id); if(error) return toast("Couldn't delete it."); sb.storage.from("fly-photos").remove([e.photo_path]); draw(true); });
+    s.querySelectorAll("[data-erep]").forEach(a=>a.onclick=async ev=>{ ev.preventDefault(); const reason=prompt("What's wrong with this photo? (e.g. not a fly, offensive, someone else's photo)"); if(!reason||!reason.trim()) return;
+      const { error } = await sb.from("content_reports").insert({ fly_id:d.round.fly_id, reason:`[Tie-along entry #${a.dataset.erep}] ${reason.trim()}`.slice(0,1000) }); toast(error?"Couldn't send the report.":"Thanks. We'll take a look.",3500); });
+    s.querySelectorAll("[data-ehide]").forEach(a=>a.onclick=async ev=>{ ev.preventDefault(); const { error } = await sb.from("tiealong_entries").update({ hidden:a.dataset.h!=="1" }).eq("id",+a.dataset.ehide); if(error) return toast("Couldn't change it."); draw(true); });
+  };
+  draw(false);
 }
 
 /* ---------- Comments on recipes ---------- */
@@ -892,34 +1077,77 @@ async function loadComments(f, s){
   if($("#cmtSign",s)) $("#cmtSign",s).onclick=e=>{ e.preventDefault(); s.remove(); openAuth(); };
 }
 
-/* ---------- Step-by-step tying mode: one big step per screen, screen stays on ---------- */
-async function tieMode(f){
+/* ---------- Step-by-step tying mode: one big step per screen, screen stays on ----------
+   The step drawing plays (new material fades in, the bobbin slides to where the thread stops).
+   Hands-free at the vise: tap the left/right side of the screen, ▶ auto-plays the steps,
+   🔊 reads each step aloud and 🎤 listens for "next", "back", "repeat", "pause" and "play" (browsers that support it). */
+async function tieMode(f, opt={}){
   const mats=[...(f.fly_materials||[])].sort((a,b)=>a.sort-b.sort), steps=[...(f.fly_steps||[])].sort((a,b)=>a.step_no-b.step_no);
   const pages=[{kind:"mats"}, ...steps.map((st,i)=>({kind:"step",st,i})), {kind:"done"}];
-  let at=0, lock=null, tied=0;
+  let at=Math.max(0,Math.min(pages.length-1,opt.start||0)), lock=null, tied=0, auto=!!opt.auto, timer=null;
+  let speak=lsGet("fb_tie_speak",false), listen=false, rec=null;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition, canSpeak=!!window.speechSynthesis;
   const grabLock=async()=>{ try{ lock=await navigator.wakeLock?.request("screen"); }catch{} };
   grabLock(); const onVis=()=>{ if(document.visibilityState==="visible" && o.isConnected) grabLock(); }; document.addEventListener("visibilitychange",onVis);
   const o=document.createElement("div"); o.className="tie"; document.body.appendChild(o);
-  const close=()=>{ o.remove(); try{ lock?.release(); }catch{} document.removeEventListener("visibilitychange",onVis); document.removeEventListener("keydown",onKey); };
-  const go=d=>{ at=Math.max(0,Math.min(pages.length-1,at+d)); draw(); navigator.vibrate?.(6); };
-  const onKey=e=>{ if(e.key==="ArrowRight"||e.key===" ") go(1); else if(e.key==="ArrowLeft") go(-1); else if(e.key==="Escape") close(); };
+  const hush=()=>{ try{ speechSynthesis.cancel(); }catch{} };
+  const stopListen=()=>{ listen=false; try{ rec?.abort(); }catch{} rec=null; };
+  const close=()=>{ clearTimeout(timer); hush(); stopListen(); o.remove(); try{ lock?.release(); }catch{} document.removeEventListener("visibilitychange",onVis); document.removeEventListener("keydown",onKey); };
+  const go=d=>{ const n=Math.max(0,Math.min(pages.length-1,at+d)); if(n===at) return; at=n; draw(); navigator.vibrate?.(6); };
+  // Auto-play: wait long enough to read the step (or for the voice to finish), then move on; stops on the last page.
+  const readMs=pg=>pg.kind!=="step"?2500:Math.min(14000, Math.max(4500, String(pg.st.instruction||"").split(/\s+/).length*250+2500));
+  const schedule=()=>{ clearTimeout(timer); if(!auto || !o.isConnected) return; const pg=pages[at];
+    if(pg.kind==="done"){ auto=false; drawNav(); return; }
+    if(speak && canSpeak && pg.kind==="step") return; // speech onend schedules the next page
+    timer=setTimeout(()=>go(1), readMs(pg)); };
+  const say=txt=>{ if(!speak||!canSpeak) return schedule(); hush(); const u=new SpeechSynthesisUtterance(txt); u.rate=.95;
+    u.onend=()=>{ if(auto && o.isConnected){ clearTimeout(timer); timer=setTimeout(()=>go(1),1500); } }; speechSynthesis.speak(u); };
+  const spoken=pg=>pg.kind==="step"?`Step ${pg.i+1}. ${pg.st.instruction}`:pg.kind==="done"?"Done. Nice tie!":`Get these on your bench: ${mats.map(m=>m.material_text).join(", ")}.`;
+  const setAuto=v=>{ auto=v; drawNav(); if(auto){ if(pages[at].kind==="done"){ at=1; draw(); } else if(speak&&canSpeak&&pages[at].kind==="step") say(spoken(pages[at])); else schedule(); } else { clearTimeout(timer); } };
+  const replay=()=>{ const d=o.querySelector(".stepdraw"); if(!d) return; d.classList.remove("fd-play"); void d.offsetWidth; d.classList.add("fd-play"); };
+  const voice=cmd=>{ cmd=cmd.toLowerCase();
+    if(/\b(next|forward|done|okay next)\b/.test(cmd)) go(1);
+    else if(/\b(back|previous|go back)\b/.test(cmd)) go(-1);
+    else if(/\b(repeat|again|say that|what)\b/.test(cmd)){ replay(); if(canSpeak){ const was=speak; speak=true; say(spoken(pages[at])); speak=was; } }
+    else if(/\b(pause|stop|wait|hold)\b/.test(cmd)) setAuto(false);
+    else if(/\b(play|go|continue|start)\b/.test(cmd)) setAuto(true); };
+  const startListen=()=>{ if(!SR) return; listen=true; rec=new SR(); rec.continuous=true; rec.interimResults=false; rec.lang=navigator.language||"en-US";
+    rec.onresult=e=>{ const r=e.results[e.results.length-1]; if(r.isFinal) voice(r[0].transcript); };
+    rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ stopListen(); drawTop(); toast("Microphone blocked. Allow it in your browser settings to use voice."); } };
+    rec.onend=()=>{ if(listen && o.isConnected){ try{ rec.start(); }catch{} } };
+    try{ rec.start(); toast('Listening: say "next", "back", "repeat", "pause" or "play"', 3500); }catch{ stopListen(); } };
+  const onKey=e=>{ if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); go(1); } else if(e.key==="ArrowLeft") go(-1); else if(e.key==="Escape") close(); else if(e.key==="p") setAuto(!auto); };
   document.addEventListener("keydown",onKey);
+  const drawTop=()=>{ const t=o.querySelector(".tie-tools"); if(!t) return;
+    t.innerHTML=`${canSpeak?`<button class="${speak?"on":""}" id="tSpk" aria-pressed="${speak}" title="Read steps aloud">🔊</button>`:""}${SR?`<button class="${listen?"on":""}" id="tMic" aria-pressed="${listen}" title="Voice control">🎤</button>`:""}`;
+    if(t.querySelector("#tSpk")) t.querySelector("#tSpk").onclick=()=>{ speak=!speak; lsSet("fb_tie_speak",speak); drawTop(); if(speak) say(spoken(pages[at])); else { hush(); schedule(); } };
+    if(t.querySelector("#tMic")) t.querySelector("#tMic").onclick=()=>{ if(listen) stopListen(); else startListen(); drawTop(); }; };
+  const drawNav=()=>{ const pg=pages[at], n=o.querySelector(".tie-nav"); if(!n) return;
+    n.innerHTML=`<button class="btn alt" id="tPrev" ${at===0?"disabled":""}>‹ Back</button>${steps.length?`<button class="btn alt play" id="tAuto" aria-label="${auto?"Pause":"Auto-play steps"}" title="${auto?"Pause":"Auto-play steps"}">${auto?"❚❚":"▶"}</button>`:""}<button class="btn" id="tNext">${at===0?"Start ›":pg.kind==="done"?"Finish":"Next ›"}</button>`;
+    n.querySelector("#tPrev").onclick=()=>go(-1);
+    n.querySelector("#tNext").onclick=()=> pg.kind==="done" ? close() : go(1);
+    if(n.querySelector("#tAuto")) n.querySelector("#tAuto").onclick=()=>setAuto(!auto); };
   const draw=()=>{ const pg=pages[at];
     let body="";
     if(pg.kind==="mats") body=`<div class="tie-k">Before you start</div><h2>Get these on your bench</h2><ul class="tie-mats">${mats.map(m=>{ const st=matStatus(m); return `<li><label><input type="checkbox"> <span>${st?`<span class="dot ${st}"></span>`:""}<b>${esc(m.part||"")}</b>${m.part?": ":""}${esc(m.material_text)}</span></label></li>`; }).join("")}</ul>`;
     else if(pg.kind==="step"){ const st=pg.st, ph=st.photo_path?flyPhotoUrl(st.photo_path):null, ref=flyPhotoUrl(f.cover_photo_path)||commonsUrl(f.photo_url,800);
-      body=`<div class="tie-k">Step ${pg.i+1} of ${steps.length}</div>${ph?`<img class="tie-img" src="${ph}" alt="">`:`${stepDrawing(f,pg.i,"tie-draw")}${ref?`<figure class="tie-ref"><img src="${ref}" alt=""><figcaption>What you're tying</figcaption></figure>`:""}`}<p class="tie-txt">${esc(st.instruction)}</p>${st.youtube_url?`<a class="btn alt sm" href="${esc(ytWatchUrl(st.youtube_url))}" target="_blank" rel="noopener">▶ Watch this step</a>`:""}`; }
-    else body=`<div class="tie-done">${FLY_ICON}</div><h2>Nice tie!</h2><p class="tie-sub">${tied+1>1?`That's ${tied+1} ${esc(f.name)}s.`:`Your ${esc(f.name)} is ready.`} ${S.user&&S.inventory.length?"Take the materials off your bench so your counts stay right.":"Snap a photo, then go catch something with it."}</p><div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">${S.user&&S.inventory.length?`<button class="btn" id="tUse">Update my bench</button>`:""}<button class="btn alt" id="tAgain">Tie another</button><button class="btn alt" id="tLog">Log a catch</button></div>`;
-    o.innerHTML=`<div class="tie-top"><button class="tie-x" aria-label="Close">✕</button><div class="tie-name">${esc(f.name)}</div><div class="tie-bar"><i style="width:${Math.round(at/(pages.length-1)*100)}%"></i></div></div>
+      body=`<div class="tie-k">Step ${pg.i+1} of ${steps.length}</div>${ph?`<img class="tie-img" src="${ph}" alt="">`:`${stepDrawing(f,pg.i,"tie-draw fd-play")}${ref?`<figure class="tie-ref"><img src="${ref}" alt=""><figcaption>What you're tying</figcaption></figure>`:""}`}<p class="tie-txt">${esc(st.instruction)}</p>${st.youtube_url?`<a class="btn alt sm" href="${esc(ytWatchUrl(st.youtube_url))}" target="_blank" rel="noopener">▶ Watch this step</a>`:""}${pg.i===0?`<p class="tie-hint">Tip: tap the right side of the screen for the next step, the left side to go back.</p>`:""}`; }
+    else body=`<div class="tie-done">${FLY_ICON}</div><h2>Nice tie!</h2><p class="tie-sub">${tied+1>1?`That's ${tied+1} ${esc(f.name)}s.`:`Your ${esc(f.name)} is ready.`} ${S.user&&S.inventory.length?"Take the materials off your bench so your counts stay right.":"Snap a photo, then go catch something with it."}</p><div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">${S.user&&S.inventory.length?`<button class="btn" id="tUse">Update my bench</button>`:""}<button class="btn alt" id="tAgain">Tie another</button><button class="btn alt" id="tLog">Log a catch</button>${taEntryButton(f)}</div>`;
+    o.innerHTML=`<div class="tie-top"><button class="tie-x" aria-label="Close">✕</button><div class="tie-tools"></div><div class="tie-name">${esc(f.name)}</div><div class="tie-bar"><i style="width:${Math.round(at/(pages.length-1)*100)}%"></i></div></div>
       <div class="tie-body">${body}</div>
-      <div class="tie-nav"><button class="btn alt" id="tPrev" ${at===0?"disabled":""}>‹ Back</button><button class="btn" id="tNext">${at===0?"Start ›":pg.kind==="done"?"Finish":"Next ›"}</button></div>`;
+      <div class="tie-nav"></div>`;
     o.querySelector(".tie-x").onclick=close;
-    o.querySelector("#tPrev").onclick=()=>go(-1);
-    o.querySelector("#tNext").onclick=()=> pg.kind==="done" ? close() : go(1);
+    drawTop(); drawNav();
+    const d=o.querySelector(".stepdraw"); if(d){ const b=document.createElement("button"); b.className="fd-replay"; b.type="button"; b.textContent="↻ Replay"; b.onclick=e=>{ e.stopPropagation(); replay(); }; d.appendChild(b); }
     if(o.querySelector("#tLog")) o.querySelector("#tLog").onclick=()=>{ close(); document.querySelectorAll(".sheet").forEach(x=>x.remove()); setTab("log"); };
     if(o.querySelector("#tAgain")) o.querySelector("#tAgain").onclick=()=>{ tied++; at=1; draw(); };
     if(o.querySelector("#tUse")) o.querySelector("#tUse").onclick=()=>{ const n=tied+1; close(); useMaterials(f,n); };
+    if(o.querySelector("#tTA")) o.querySelector("#tTA").onclick=()=>{ close(); openTieAlong({enter:true}); };
+    if(speak && canSpeak) say(spoken(pg)); else schedule();
   };
+  // Tap zones: left third = back, right third = next (ignores buttons, links and checkboxes).
+  o.addEventListener("click",e=>{ if(!e.target.closest(".tie-body") || e.target.closest("a,button,input,label,textarea,select")) return;
+    const x=e.clientX/window.innerWidth; if(x<.3) go(-1); else if(x>.7 && pages[at].kind!=="done") go(1); });
   let x0=null; o.addEventListener("touchstart",e=>{ x0=e.touches[0].clientX; },{passive:true});
   o.addEventListener("touchend",e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>60 && !e.target.closest("input,label,a")) go(dx<0?1:-1); });
   draw();

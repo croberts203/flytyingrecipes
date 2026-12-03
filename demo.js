@@ -53,11 +53,13 @@ function readOnly(real, t) {
   return { select: (...a) => real.from(t).select(...a), insert: noop, update: noop, upsert: noop, delete: noop };
 }
 
+const READ_RPC = new Set(["fly_catch_stats", "tiealong_current"]);
 export function demoClient(real) {
   const user = { id: "demo", email: "demo@flytyingrecipes.org", user_metadata: { display_name: "Demo Angler" } };
   return {
     from: t => LOCAL.has(t) ? local(t) : readOnly(real, t),
-    rpc: async n => ({ data: n === "my_newsletter" ? true : n === "adjust_inventory" ? 1 : null, error: null }),
+    // Read-only functions over shared data go to the real database; everything else is faked.
+    rpc: async (n, a) => READ_RPC.has(n) ? real.rpc(n, a) : ({ data: n === "my_newsletter" ? true : n === "adjust_inventory" ? 1 : null, error: null }),
     auth: {
       getSession: async () => ({ data: { session: { user } } }),
       getUser: async () => ({ data: { user } }),

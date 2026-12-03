@@ -21,3 +21,19 @@ and a fish log with GPS, photo species ID and Florida (FWC) regulations.
 - **Hatch Match Pro** (subscription): `billing.js` (web via RevenueCat Web Billing + Stripe; phones via the FBNative bridge and
   react-native-purchases), `public.entitlements` kept current by the `revenuecat-webhook` function, free-tier limits enforced in `bug-id`.
   Setup steps for RevenueCat, Stripe, Google Play and the App Store: `docs/hatch-match-pro-setup.md`.
+
+## Bench features (Dec 2026)
+- **Step playback:** step drawings animate (new material fades in, the bobbin slides from `fly_steps.thread_from` to `thread_pos`).
+  They play as they scroll into view on a recipe, on every step of "Start tying", and as a slideshow from "🎬 Watch it come together".
+  CSS hooks: `.fd-play` on a parent, with `.fd-new`, `.fd-bob`, `.fd-run`, `.fd-lab` inside the SVG from `flydiagram.js`.
+- **Tying mode, hands-free:** tap the left/right side of the screen, ▶ auto-plays the steps, 🔊 reads each step aloud,
+  🎤 listens for "next", "back", "repeat", "pause", "play" (Web Speech API; buttons hide where unsupported).
+- **Tonight at the bench** (Flies tab, signed in with materials): flies you can tie now, flies one material away, and the
+  materials that unlock the most. Materials marked "optional" or "same as…" no longer block "Can tie".
+- **Caught on this fly** (recipe page): totals from everyone's fish logs via `fly_catch_stats()`; shown only once a fly has
+  3+ catches from 2+ anglers. SQL: `supabase/migrations/20261203000000_caught_on_fly.sql`.
+- **Tie-along of the month:** one fly per month (picked automatically on first open; override with
+  `update tiealong_rounds set fly_id = … where month = date_trunc('month', now())::date`), photo entries in `fly-photos`,
+  hearts, report/delete, admin hide. SQL: `supabase/migrations/20261203010000_tie_along.sql`.
+- **Coming into season** (Flies tab): freshwater flies whose "When" window (≤5 months, from `flies.hatch`) starts this month
+  or in the next two. Northern-hemisphere seasons.

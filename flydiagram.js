@@ -195,7 +195,7 @@
     const th = s.thick;
     const parts = [];
     const uid = "fd" + Math.random().toString(36).slice(2, 8);
-    const glow = (c, g) => (fr.active.includes(c) ? `<g filter="url(#${uid}h)">${g}</g>` : g);
+    const glow = (c, g) => (fr.active.includes(c) ? `<g class="fd-new" filter="url(#${uid}h)">${g}</g>` : g);
     const light = (hex) => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) > 200; };
     const edge = (color) => (light(color) ? ` stroke="#a89f8e" stroke-width="1"` : ` stroke="rgba(0,0,0,.22)" stroke-width=".8"`);
 
@@ -419,23 +419,26 @@
     if (anyPos && tp !== null) {
       const tc0 = matCol("thread") || "#2a2a2a", tc = light(tc0) ? "#6b7280" : tc0, by = Y + 2 * R + 46;
       const tf = typeof curStep.thread_from === "number" && Math.abs(curStep.thread_from - tp) > 0.04 ? Math.max(0, Math.min(1, curStep.thread_from)) : null;
-      const bob = (x, faded) => `<g${faded ? ' opacity=".38"' : ""}>
+      // Animation hooks (only move when a parent has class "fd-play"): .fd-bob slides from the start to the stop,
+      // .fd-run draws the run of thread, .fd-lab fades in the labels; --fd-dx is the start offset in drawing units.
+      const bob = (x, faded, extra) => `<g${faded ? ' opacity=".38"' : ""}${extra || ""}>
 <line x1="${f1(x)}" y1="${f1(Y + th)}" x2="${f1(x)}" y2="${f1(by - 4)}" stroke="${tc}" stroke-width="1.6"${faded ? ' stroke-dasharray="3 3"' : ""}/>
 <rect x="${f1(x - 2)}" y="${f1(by - 6)}" width="4" height="16" rx="1.5" fill="#9aa0a6"/>
 <rect x="${f1(x - 9)}" y="${f1(by + 10)}" width="18" height="20" rx="3" fill="${tc}" stroke="#7d8389" stroke-width="1.5"/>
 <path d="M${f1(x - 13)},${f1(by + 8)} h26 M${f1(x - 13)},${f1(by + 32)} h26" stroke="#7d8389" stroke-width="2.5" stroke-linecap="round"/></g>`;
       const tx = X(tp);
-      let g = `<g class="fd-thread"><rect x="${f1(tx - 3.5)}" y="${f1(Y - th - 1)}" width="7" height="${f1(2 * th + 2)}" rx="2" fill="${tc}" opacity=".9"/>`;
+      const mv = tf !== null ? ` class="fd-bob" style="--fd-dx:${f1(X(tf) - tx)}px"` : "";
+      let g = `<g class="fd-thread"><rect${mv} x="${f1(tx - 3.5)}" y="${f1(Y - th - 1)}" width="7" height="${f1(2 * th + 2)}" rx="2" fill="${tc}" opacity=".9"/>`;
       if (tf !== null) {
         const fx = X(tf), dir = tx > fx ? 1 : -1, ay = by + 20;
-        g += `<line x1="${f1(Math.min(fx, tx))}" y1="${f1(Y)}" x2="${f1(Math.max(fx, tx))}" y2="${f1(Y)}" stroke="${tc}" stroke-width="5" stroke-linecap="round" opacity=".55"/>` + bob(fx, true) + `<path d="M${f1(fx + dir * 16)},${f1(ay)} L${f1(tx - dir * 18)},${f1(ay)}" stroke="#d64545" stroke-width="2.2" stroke-dasharray="6 4"/>
+        g += `<line class="fd-run" pathLength="1" x1="${f1(fx)}" y1="${f1(Y)}" x2="${f1(tx)}" y2="${f1(Y)}" stroke="${tc}" stroke-width="5" stroke-linecap="round" opacity=".55"/>` + bob(fx, true) + `<g class="fd-lab"><path d="M${f1(fx + dir * 16)},${f1(ay)} L${f1(tx - dir * 18)},${f1(ay)}" stroke="#d64545" stroke-width="2.2" stroke-dasharray="6 4"/>
 <path d="M${f1(tx - dir * 18)},${f1(ay)} l${-dir * 9},-6 v12 z" fill="#d64545"/>
 ${Math.abs(fx - tx) > 80 ? `<text x="${f1(fx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#8b8173" font-family="system-ui,sans-serif">Start</text>
-<text x="${f1(tx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Stop here</text>` : `<text x="${f1(Math.min((fx + tx) / 2, right - 30))}" y="${f1(by + 52)}" text-anchor="${(fx + tx) / 2 > right - 90 ? "end" : "middle"}" font-size="14" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Start → stop here</text>`}`;
+<text x="${f1(tx)}" y="${f1(by + 52)}" text-anchor="middle" font-size="14" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Stop here</text>` : `<text x="${f1(Math.min((fx + tx) / 2, right - 30))}" y="${f1(by + 52)}" text-anchor="${(fx + tx) / 2 > right - 90 ? "end" : "middle"}" font-size="14" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Start → stop here</text>`}</g>`;
       } else {
         g += `<text x="${f1(tp > 0.5 ? tx - 20 : tx + 20)}" y="${f1(by + 24)}" text-anchor="${tp > 0.5 ? "end" : "start"}" font-size="15" font-weight="700" fill="#d64545" font-family="system-ui,sans-serif">Thread here</text>`;
       }
-      g += bob(tx, false) + `<circle cx="${f1(tx)}" cy="${f1(Y)}" r="${f1(th + 9)}" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+      g += bob(tx, false, mv) + `<circle class="fd-lab" cx="${f1(tx)}" cy="${f1(Y)}" r="${f1(th + 9)}" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="4 3"/></g>`;
       parts.push(g);
     }
     const vw = right - left, vh = bottom2 - top;
