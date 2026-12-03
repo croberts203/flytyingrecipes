@@ -808,7 +808,7 @@ async function renderFlies(){
   const DIFF_RANK={beginner:1,intermediate:2,advanced:3}; const minHook=f=>{ const n=[...(f.hook_sizes||"").matchAll(/(\d+)\/0|#?(\d+)/g)].map(m=>m[1]?-Number(m[1]):Number(m[2])).filter(n=>n<=32); return n.length?Math.max(...n):0; };
   const SORTS={az:(a,b)=>a.name.localeCompare(b.name), easy:(a,b)=>(DIFF_RANK[a.difficulty]||2)-(DIFF_RANK[b.difficulty]||2)||a.name.localeCompare(b.name), hard:(a,b)=>(DIFF_RANK[b.difficulty]||2)-(DIFF_RANK[a.difficulty]||2)||a.name.localeCompare(b.name), fewest:(a,b)=>(a.fly_materials||[]).length-(b.fly_materials||[]).length, small:(a,b)=>minHook(b)-minHook(a), big:(a,b)=>minHook(a)-minHook(b), ready:(a,b)=>missingCount(a)-missingCount(b), newest:(a,b)=>(b.id||0)-(a.id||0)};
   if(F.sort && SORTS[F.sort]) list=[...list].sort(SORTS[F.sort]);
-  const banner = `<div class="banner"><h2>${S.user?"What are you tying today?":"Tie it. Fish it. Log it."}</h2><p>${S.user?"Recipes sorted by the fish you're after, matched to the materials on your bench.":"Free fly recipes sorted by species. Sign in to track your materials and see what you can tie right now."}</p>${S.user?"":`<button class="btn sm" id="bnSign">Sign in free</button>`}</div>`;
+  const banner = `<div class="banner"><h2>${S.user?"What are you tying today?":"Tie it. Fish it. Log it."}</h2><p>${S.user?"Recipes sorted by the fish you're after, matched to the materials on your bench.":"Free fly recipes sorted by species. Sign in to track your materials and see what you can tie right now."}</p><div class="row" style="gap:8px;flex-wrap:wrap">${S.user?"":`<button class="btn sm" id="bnSign">Sign in free</button>`}<button class="btn sm brass" id="bnTour">▶ Watch the 8-minute tour</button></div></div>`;
   view.innerHTML = banner + `
     <input type="search" id="fq" placeholder="Search flies, materials, insects…" value="${esc(F.q)}">
     <div style="height:8px"></div>
@@ -834,6 +834,7 @@ async function renderFlies(){
   if($("#hmOpen")) $("#hmOpen").onclick=()=>setTab("hatch");
   if($("#fnew")) $("#fnew").onclick=()=>{ F.sort = F.sort==="newest" ? "" : "newest"; renderFlies(); };
   if($("#bnSign")) $("#bnSign").onclick=openAuth;
+  if($("#bnTour")) $("#bnTour").onclick=openTour;
   if($("#fClear")) $("#fClear").onclick=()=>{ Object.assign(F,{cat:"",sub:"",q:"",species:"",water:"",canTie:false,mine:false,favs:false,type:"",bug:"",season:"",diff:"",hooks:"",video:false,mats:"",sort:"",almost:false}); renderFlies(); };
   $("#fq").oninput = e => { F.q=e.target.value; clearTimeout(renderFlies.t); renderFlies.t=setTimeout(()=>{ renderFlies().then(()=>{ const i=$("#fq"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }); }, 250); };
   const pick=$("#fsp"); if(pick){ pick.scrollLeft = renderFlies.sl||0;
@@ -979,6 +980,16 @@ function hatchSoon(F){
   return `<div class="card hsoon"><div class="row"><h3 class="grow">Coming into season</h3><span class="small muted">tie them before the hatch</span></div>
     <div class="hs-row">${top.map(({f,h})=>{ const img=flyThumb(f); return `<button class="hs-fly" data-hs="${f.id}"><span class="hs-pic" style="${img?`background-image:url('${img}')`:""}">${img?"":FLY_ICON}</span><b>${esc(f.name)}</b><span class="small muted">${esc(f.imitates?f.imitates.split(/[,;(]/)[0]:"")}</span><span class="hs-when">${when(h)}</span></button>`; }).join("")}</div>
     ${list.length>top.length?`<p class="small muted" style="margin:6px 0 0">${list.length-top.length} more coming into season.</p>`:""}</div>`;
+}
+
+/* ---------- The 8-minute tour video (hosted with the site at /tour/) ---------- */
+function openTour(){
+  const s=sheet(`<h2 style="margin:0 0 8px">Everything Fly Bench can do</h2>
+    <video controls playsinline autoplay preload="metadata" poster="/tour/poster.jpg" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:12px"><source src="/tour/fly-bench-tour.mp4" type="video/mp4"></video>
+    <p class="small muted" style="margin:8px 0 0">8-minute tour, narrated by Clara. <a href="/tour/" target="_blank" rel="noopener">Open the tour page to share it</a>.</p>
+    <button class="btn alt" style="width:100%;margin-top:12px" id="tourClose">Close</button>`);
+  $("#tourClose",s).onclick=()=>s.remove();
+  new MutationObserver((_,o)=>{ if(!s.isConnected){ o.disconnect(); } }).observe(document.body,{childList:true});
 }
 
 /* ---------- Tie-along of the month: everyone ties the same fly, posts a photo, hearts favourites ----------

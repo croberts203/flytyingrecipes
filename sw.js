@@ -2,7 +2,7 @@
 // The app's own pages and scripts: network first (so fixes show up right away), saved copy when offline.
 // Icons and outside libraries (pinned versions): saved copy first.
 // Account data (Supabase) is never cached here.
-const CACHE = "flybench-v37"; // bump to clear old copies on every phone
+const CACHE = "flybench-v38"; // bump to clear old copies on every phone
 const SHELL = ["/", "/index.html", "/flycats.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/privacy.html"];
 
 self.addEventListener("install", (e) => {
@@ -16,6 +16,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.hostname.endsWith("supabase.co")) return;
+  if (/\.(mp4|webm|mov)$/i.test(url.pathname)) return; // videos stream straight from the network (range requests), never cached
   if (req.mode === "navigate" || (url.origin === location.origin && /\.(html|js|css|webmanifest)$/.test(url.pathname))) {
     e.respondWith(fetch(req, { cache: "no-cache" }).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return r; })
       .catch(() => caches.match(req).then((r) => r || caches.match("/index.html"))));

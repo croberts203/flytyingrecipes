@@ -195,6 +195,7 @@ if (HT.length) {
     body: `<h1>Fly tying how-to</h1><p class="meta">${HT.length} techniques, step by step, with videos.</p>${HTC.map(c => { const xs = HT.filter(h => h.cat === c); return xs.length ? `<h2>${esc(c)}</h2><ul>${xs.map(h => `<li><a href="/howto/${h.slug}/"><b>${esc(h.title)}</b></a> — ${esc(h.summary)}</li>`).join("")}</ul>` : ""; }).join("")}`,
     ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Fly tying techniques", url: `${SITE}/howto/` }] }));
   urls.push(`${SITE}/howto/`);
+  urls.push(`${SITE}/tour/`); // the 8-minute tour video page (tour/index.html, hand-written)
 }
 
 // Hatch Match pages come from tools/build-hatch.mjs; run it first so its URLs land in the sitemap.
