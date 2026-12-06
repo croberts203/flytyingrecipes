@@ -224,6 +224,16 @@ body:has(.sheet) #ft-btn, body:has(#scanner) #ft-btn{display:none!important} /* 
 .fishchip .fico.all svg{width:26px;height:26px}
 .fishchip span:last-child{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fishchip.on{background:var(--navy);border-color:var(--navy);color:var(--cream);--fish-eye:var(--navy)}
+.fishchip .fico.ph{width:66px;height:42px;border-radius:10px;overflow:hidden;background:#cfd8dc}
+.fishchip .fico.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.fishchip.on .fico.ph{box-shadow:0 0 0 2px var(--cream)}
+.fishhero{position:relative;border-radius:18px;overflow:hidden;margin:2px 0 12px;aspect-ratio:16/7;background:#1c2b39 center/cover no-repeat;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.fishhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fishhero .fh-txt{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(8,20,32,.82));color:#fff}
+.fishhero h3{margin:0;font:700 1.35rem/1.15 var(--display,var(--body));color:#fff}
+.fishhero .fh-sub{font-size:.82rem;opacity:.9;margin-top:2px}
+.fishhero .fh-x{position:absolute;top:10px;right:10px;border:0;border-radius:999px;background:rgba(8,20,32,.6);color:#fff;font:600 .78rem var(--body);padding:6px 11px;cursor:pointer}
+@media(min-width:760px){.fishhero{aspect-ratio:16/5}}
 @media(min-width:760px){.fishpick{margin:0;padding-left:2px;padding-right:2px;flex-wrap:wrap;overflow:visible}}
 .flycard.big{display:block;padding:0;overflow:hidden}
 .flycard.big .pic{position:relative;aspect-ratio:16/9;background:var(--cream) center/cover no-repeat;display:grid;place-items:center;color:var(--sea)}
@@ -772,6 +782,9 @@ function benchTonight(F){
     <div class="tn-stats"><button class="tn-stat" id="tnReady"><b>${ready.toLocaleString()}</b><span>${ready===1?"fly":"flies"} you can tie now</span></button><button class="tn-stat" id="tnAway"><b>${oneAway.toLocaleString()}</b><span>one material away</span></button></div>
     ${top.length?`<div class="small muted" style="margin:10px 0 4px">Pick up one of these to unlock the most:</div><ul class="tn-list">${top.map(g=>`<li><span class="grow"><b>${esc(g.m.material_text)}</b><br><span class="small muted">${g.n} more ${g.n===1?"fly":"flies"}: ${g.names.map(esc).join(", ")}${g.n>g.names.length?"…":""}</span></span>${buyLink({ label:g.m.material_text, material_id:g.m.material_id||null, category:g.m.category||"other" })}</li>`).join("")}</ul>`:""}</div>`;
 }
+// Realistic photo for each target species (img/fish/<slug>.webp, small chip version <slug>-sm.webp)
+const FISH_PHOTOS = new Set(["american-shad","atlantic-salmon","black-crappie","black-drum","bluefish","bluegill","bonefish","brook-trout","brown-trout","channel-catfish","cobia","common-carp","florida-pompano","flounder","jack-crevalle","ladyfish","largemouth-bass","northern-pike","permit","rainbow-trout","redbreast-sunfish","redear-sunfish","redfish","sheepshead","smallmouth-bass","snook","spanish-mackerel","spotted-seatrout","striped-bass","tarpon","whiting"]);
+function fishPhoto(name){ const k=String(name||"").replace(/ \(.+\)/,"").toLowerCase().replace(/[^a-z]+/g,"-").replace(/^-|-$/g,""); return FISH_PHOTOS.has(k) ? {sm:`/img/fish/${k}-sm.webp`, lg:`/img/fish/${k}.webp`} : null; }
 async function renderFlies(){
   if(!S.flies){ view.innerHTML=`<div class="empty"><span class="spinner"></span></div>`; await loadFlies(); }
   const F = S.flyFilter;
@@ -780,11 +793,14 @@ async function renderFlies(){
   const spList = S.species.filter(s=>flyCount[s.id] && (!F.water || !s.water_type || s.water_type===F.water || String(F.species)===String(s.id)))
     .sort((a,b)=>(flyCount[b.id]-flyCount[a.id]) || a.common_name.localeCompare(b.common_name));
   const fishSvg = n => window.FBFish ? FBFish.svg(n) : "";
+  const fishIco = n => { const p=fishPhoto(n); return p ? `<span class="fico ph"><img src="${p.sm}" alt="" loading="lazy" decoding="async"></span>` : `<span class="fico">${fishSvg(n)}</span>`; };
   const fishName = n => window.FBFish ? FBFish.short(n) : n;
   const spPicker = `<div class="fishpick" id="fsp" role="listbox" aria-label="Choose a fish">
       <button type="button" class="fishchip ${!F.species?"on":""}" data-sp="" role="option" aria-selected="${!F.species}"><span class="fico all">${FLY_ICON}</span><span>All fish</span></button>
-      ${spList.map(s=>`<button type="button" class="fishchip ${String(F.species)===String(s.id)?"on":""}" data-sp="${s.id}" role="option" aria-selected="${String(F.species)===String(s.id)}" title="${esc(s.common_name)}"><span class="fico">${fishSvg(s.common_name)}</span><span>${esc(fishName(s.common_name))}</span></button>`).join("")}
+      ${spList.map(s=>`<button type="button" class="fishchip ${String(F.species)===String(s.id)?"on":""}" data-sp="${s.id}" role="option" aria-selected="${String(F.species)===String(s.id)}" title="${esc(s.common_name)}">${fishIco(s.common_name)}<span>${esc(fishName(s.common_name))}</span></button>`).join("")}
     </div>`;
+  const selSp = F.species ? speciesById(Number(F.species)) : null, selPh = selSp && fishPhoto(selSp.common_name);
+  const fishHero = selSp ? `<div class="fishhero">${selPh?`<img src="${selPh.lg}" alt="${esc(selSp.common_name)}">`:""}<button type="button" class="fh-x" id="fhClear">✕ All fish</button><div class="fh-txt"><h3>${esc(selSp.common_name)}</h3><div class="fh-sub">${(flyCount[selSp.id]||0).toLocaleString()} ${flyCount[selSp.id]===1?"fly":"flies"} that catch ${esc(fishName(selSp.common_name).toLowerCase())}</div></div></div>` : "";
   const CI = FlyCats.index(S.flies.filter(f => (!F.water || f.water_type===F.water || f.water_type==="both")));
   let list = S.flies.filter(f => {
     if(F.cat){ const c = CI.of(f); if(c.c!==F.cat) return false; if(F.sub && !c.s.includes(F.sub)) return false; }
@@ -813,6 +829,7 @@ async function renderFlies(){
     <input type="search" id="fq" placeholder="Search flies, materials, insects…" value="${esc(F.q)}">
     <div style="height:8px"></div>
     ${spPicker}
+    ${fishHero}
     <div class="chips" style="margin-top:4px">
       <span class="chip ${!F.water?"on":""}" data-w="">All water</span>
       <span class="chip ${F.water==="salt"?"on":""}" data-w="salt">Saltwater</span>
@@ -840,6 +857,7 @@ async function renderFlies(){
   const pick=$("#fsp"); if(pick){ pick.scrollLeft = renderFlies.sl||0;
     const on=pick.querySelector(".fishchip.on"); if(on && !renderFlies.sl && on.dataset.sp) on.scrollIntoView({inline:"center", block:"nearest"});
     pick.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ renderFlies.sl=pick.scrollLeft; F.species=b.dataset.sp; navigator.vibrate?.(8); renderFlies(); }); }
+  if($("#fhClear")) $("#fhClear").onclick=()=>{ F.species=""; renderFlies(); };
   view.querySelectorAll("[data-w]").forEach(c=>c.onclick=()=>{ F.water=c.dataset.w; renderFlies(); });
   const cr=$("#fcats"); if(cr){ cr.scrollLeft=renderFlies.cl||0; cr.querySelectorAll("[data-cat]").forEach(c=>c.onclick=()=>{ renderFlies.cl=cr.scrollLeft; renderFlies.sbl=0; F.cat=c.dataset.cat; F.sub=""; renderFlies(); }); }
   const sr=$("#fsubs"); if(sr){ sr.scrollLeft=renderFlies.sbl||0; sr.querySelectorAll("[data-sub]").forEach(c=>c.onclick=()=>{ renderFlies.cl=cr?.scrollLeft||0; renderFlies.sbl=sr.scrollLeft; F.sub=c.dataset.sub; renderFlies(); }); }
