@@ -135,6 +135,7 @@ ${cta(f)}${sp[0] ? fcLink(sp[0]) : ""}`;
 // species pages
 const bySp = new Map();
 for (const f of flies) for (const x of f.fly_species || []) { if (!bySp.has(x.species_id)) bySp.set(x.species_id, []); bySp.get(x.species_id).push(f); }
+const FV = JSON.parse(fs.readFileSync(new URL("./fish-videos.json", import.meta.url), "utf8"));
 for (const s of species) {
   const list = bySp.get(s.id); if (!list?.length) continue;
   const canon = `${SITE}/fish/${s.slug}/`, n = short(s.common_name);
@@ -142,7 +143,7 @@ for (const s of species) {
   const top = list.filter(f => f.is_starter).slice(0, 5);
   const body = `<div class="crumbs"><a href="/fly/">Fly recipes</a> › ${esc(n)}</div>${hasPhoto ? `<img class="fishphoto" src="/img/fish/${s.slug}.webp" width="960" height="540" alt="${esc(n)}">` : ""}<h1>Flies for ${esc(n)}</h1>
 <p class="meta">${list.length} fly tying ${list.length === 1 ? "recipe" : "recipes"} for ${esc(s.common_name)}${s.scientific_name ? ` (<i>${esc(s.scientific_name)}</i>)` : ""}, each with a materials list and step-by-step instructions.</p>
-${fcLink(s)}${top.length >= 3 ? `<h2>Start with these</h2><div class="tags">${top.map(f => `<a class="tag" href="/fly/${f.slug}/">${esc(f.name)}</a>`).join("")}</div><h2>Every fly for ${esc(n.toLowerCase())}</h2>` : ""}<div class="grid">${list.map(flyCard).join("")}</div>${cta(null)}`;
+${FV[s.slug] ? `<h2>Fish highlight</h2><div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;margin:10px 0 6px"><iframe src="https://www.youtube-nocookie.com/embed/${esc(FV[s.slug])}" title="Fish Highlight - ${esc(n)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allowfullscreen></iframe></div><p class="meta">How to spot one, where and how to fish for it, and the flies to tie. <a href="https://www.youtube.com/watch?v=${esc(FV[s.slug])}">Watch on YouTube</a> · Tie &amp; Tide</p>` : ""}${fcLink(s)}${top.length >= 3 ? `<h2>Start with these</h2><div class="tags">${top.map(f => `<a class="tag" href="/fly/${f.slug}/">${esc(f.name)}</a>`).join("")}</div><h2>Every fly for ${esc(n.toLowerCase())}</h2>` : ""}<div class="grid">${list.map(flyCard).join("")}</div>${cta(null)}`;
   write(`fish/${s.slug}/index.html`, shell({ title: `Best Flies for ${n}: ${list.length} Fly Tying Recipes | Fly Bench`, desc: `Fly tying recipes for ${n}: ${list.slice(0, 5).map(f => f.name).join(", ")}${list.length > 5 ? " and more" : ""}. Materials lists and step-by-step instructions.`, canon, img: hasPhoto ? `${SITE}/img/fish/${s.slug}.webp` : photo(list[0])?.url, body,
     ld: [{ "@context": "https://schema.org", "@type": "ItemList", name: `Flies for ${n}`, itemListElement: list.map((f, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/fly/${f.slug}/`, name: f.name })) }] }));
   urls.push(canon);

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/build-pages.mjs", "flycats.js", ".github/workflows/recipe-pages.yml"]
+    paths: ["tools/build-pages.mjs", "tools/fish-videos.json", "flycats.js", ".github/workflows/recipe-pages.yml"]
 permissions:
   contents: write
 concurrency: recipe-pages
