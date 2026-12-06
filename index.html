@@ -232,6 +232,8 @@ body:has(.sheet) #ft-btn, body:has(#scanner) #ft-btn{display:none!important} /* 
 .fishhero .fh-txt{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(8,20,32,.82));color:#fff}
 .fishhero h3{margin:0;font:700 1.35rem/1.15 var(--display,var(--body));color:#fff}
 .fishhero .fh-sub{font-size:.82rem;opacity:.9;margin-top:2px}
+.fishhero .fh-go{display:inline-block;margin-top:6px;background:rgba(255,255,255,.92);color:#0b1d2b;font:700 .78rem var(--body);padding:5px 11px;border-radius:999px;text-decoration:none}
+.poprow .chip .n{margin-left:4px;opacity:.7}
 .fishhero .fh-x{position:absolute;top:10px;right:10px;border:0;border-radius:999px;background:rgba(8,20,32,.6);color:#fff;font:600 .78rem var(--body);padding:6px 11px;cursor:pointer}
 @media(min-width:760px){.fishhero{aspect-ratio:16/5}}
 @media(min-width:760px){.fishpick{margin:0;padding-left:2px;padding-right:2px;flex-wrap:wrap;overflow:visible}}
@@ -428,6 +430,7 @@ async function loadFlies(){
   S.hidden = new Set();
   if(S.user){ const { data: h } = await sb.from("hidden_authors").select("author_id"); (h||[]).forEach(x=>S.hidden.add(x.author_id)); }
   S.flies = data.filter(f => !S.hidden.has(f.author_id));
+  if(POP===null) await loadPopular();
 }
 async function loadInventory(){
   if(!S.user){ S.inventory=[]; return; }
@@ -782,6 +785,23 @@ function benchTonight(F){
     <div class="tn-stats"><button class="tn-stat" id="tnReady"><b>${ready.toLocaleString()}</b><span>${ready===1?"fly":"flies"} you can tie now</span></button><button class="tn-stat" id="tnAway"><b>${oneAway.toLocaleString()}</b><span>one material away</span></button></div>
     ${top.length?`<div class="small muted" style="margin:10px 0 4px">Pick up one of these to unlock the most:</div><ul class="tn-list">${top.map(g=>`<li><span class="grow"><b>${esc(g.m.material_text)}</b><br><span class="small muted">${g.n} more ${g.n===1?"fly":"flies"}: ${g.names.map(esc).join(", ")}${g.n>g.names.length?"…":""}</span></span>${buyLink({ label:g.m.material_text, material_id:g.m.material_id||null, category:g.m.category||"other" })}</li>`).join("")}</ul>`:""}</div>`;
 }
+// "Popular right now": most-saved flies over the last 30 days, topped up with the best-known classics while the counts are small.
+const POP_CLASSICS = ["Woolly Bugger","Parachute Adams","Elk Hair Caddis","Zebra Midge","Clouser Minnow","Bead Head Pheasant Tail","Prince Nymph","Copper John","Gold Ribbed Hare's Ear","Griffith's Gnat","Stimulator","Lefty's Deceiver"];
+let POP = null;
+async function loadPopular(){ try{ const { data } = await sb.rpc("popular_flies", { days:30, lim:12 }); POP = data || []; }catch{ POP = []; } }
+function popularFlies(){
+  if(!S.flies) return [];
+  const byId = new Map(S.flies.map(f=>[f.id,f])), out = [], seen = new Set();
+  (POP||[]).forEach(p=>{ const f=byId.get(p.fly_id); if(f && !seen.has(f.id)){ out.push({ f, saves:p.saves }); seen.add(f.id); } });
+  const byName = new Map(S.flies.map(f=>[f.name.toLowerCase(), f]));
+  POP_CLASSICS.forEach(n=>{ const f=byName.get(n.toLowerCase()); if(f && !seen.has(f.id) && out.length<10){ out.push({ f, saves:0 }); seen.add(f.id); } });
+  return out.slice(0,10);
+}
+function popularRow(F){
+  if(F.q || F.species || F.cat || F.favs || F.mine || F.canTie || F.almost || filterCount(F)) return "";
+  const p = popularFlies(); if(!p.length) return "";
+  return `<div class="poprow"><div class="small muted" style="margin:2px 0 4px">🔥 Popular right now</div><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${p.map(x=>`<span class="chip" data-fly="${x.f.id}">${x.f.youtube_url?"▶ ":""}${esc(x.f.name)}${x.saves?`<span class="n">♥ ${x.saves}</span>`:""}</span>`).join("")}</div></div>`;
+}
 // Realistic photo for each target species (img/fish/<slug>.webp, small chip version <slug>-sm.webp)
 const FISH_PHOTOS = new Set(["american-shad","atlantic-salmon","black-crappie","black-drum","bluefish","bluegill","bonefish","brook-trout","brown-trout","channel-catfish","cobia","common-carp","florida-pompano","flounder","jack-crevalle","ladyfish","largemouth-bass","northern-pike","permit","rainbow-trout","redbreast-sunfish","redear-sunfish","redfish","sheepshead","smallmouth-bass","snook","spanish-mackerel","spotted-seatrout","striped-bass","tarpon","whiting"]);
 function fishPhoto(name){ const k=String(name||"").replace(/ \(.+\)/,"").toLowerCase().replace(/[^a-z]+/g,"-").replace(/^-|-$/g,""); return FISH_PHOTOS.has(k) ? {sm:`/img/fish/${k}-sm.webp`, lg:`/img/fish/${k}.webp`} : null; }
@@ -800,7 +820,7 @@ async function renderFlies(){
       ${spList.map(s=>`<button type="button" class="fishchip ${String(F.species)===String(s.id)?"on":""}" data-sp="${s.id}" role="option" aria-selected="${String(F.species)===String(s.id)}" title="${esc(s.common_name)}">${fishIco(s.common_name)}<span>${esc(fishName(s.common_name))}</span></button>`).join("")}
     </div>`;
   const selSp = F.species ? speciesById(Number(F.species)) : null, selPh = selSp && fishPhoto(selSp.common_name);
-  const fishHero = selSp ? `<div class="fishhero">${selPh?`<img src="${selPh.lg}" alt="${esc(selSp.common_name)}">`:""}<button type="button" class="fh-x" id="fhClear">✕ All fish</button><div class="fh-txt"><h3>${esc(selSp.common_name)}</h3><div class="fh-sub">${(flyCount[selSp.id]||0).toLocaleString()} ${flyCount[selSp.id]===1?"fly":"flies"} that catch ${esc(fishName(selSp.common_name).toLowerCase())}</div></div></div>` : "";
+  const fishHero = selSp ? `<div class="fishhero">${selPh?`<img src="${selPh.lg}" alt="${esc(selSp.common_name)}">`:""}<button type="button" class="fh-x" id="fhClear">✕ All fish</button><div class="fh-txt"><h3>${esc(selSp.common_name)}</h3><div class="fh-sub">${(flyCount[selSp.id]||0).toLocaleString()} ${flyCount[selSp.id]===1?"fly":"flies"} that catch ${esc(fishName(selSp.common_name).toLowerCase())}${S.user && S.inventory.length ? ` · <b>${S.flies.filter(f=>(f.fly_species||[]).some(x=>x.species_id===selSp.id) && canTie(f)).length}</b> you can tie tonight` : ""}</div>${FC_SP[selSp.id] ? `<a class="fh-go" href="${FORECAST}/#bite=${FC_SP[selSp.id]}" target="_blank" rel="noopener">When are they biting this weekend? ›</a>` : ""}</div></div>` : "";
   const CI = FlyCats.index(S.flies.filter(f => (!F.water || f.water_type===F.water || f.water_type==="both")));
   let list = S.flies.filter(f => {
     if(F.cat){ const c = CI.of(f); if(c.c!==F.cat) return false; if(F.sub && !c.s.includes(F.sub)) return false; }
@@ -841,6 +861,7 @@ async function renderFlies(){
     </div>
     <div class="chips cats" id="fcats" aria-label="Categories"><span class="chip ${!F.cat?"on":""}" data-cat="">All flies</span>${FlyCats.CATS.filter(c=>CI.counts[c.k]).map(c=>`<span class="chip ${F.cat===c.k?"on":""}" data-cat="${c.k}">${c.label}<span class="n">${CI.counts[c.k].n}</span></span>`).join("")}</div>
     ${F.cat && (FlyCats.CATS.find(c=>c.k===F.cat)?.subs||[]).some(x=>CI.counts[F.cat]?.subs[x[0]]) ? `<div class="chips subs" id="fsubs"><span class="chip ${!F.sub?"on":""}" data-sub="">All ${esc(FlyCats.label(F.cat).toLowerCase())}</span>${FlyCats.CATS.find(c=>c.k===F.cat).subs.filter(x=>CI.counts[F.cat].subs[x[0]]).map(x=>`<span class="chip ${F.sub===x[0]?"on":""}" data-sub="${x[0]}">${x[1]}<span class="n">${CI.counts[F.cat].subs[x[0]]}</span></span>`).join("")}</div>` : ""}
+    ${popularRow(F)}
     ${benchTonight(F)}
     ${!F.q && !F.canTie && !F.almost && !F.favs && !F.mine ? `<div id="taCard"></div>` : ""}
     ${hatchSoon(F)}

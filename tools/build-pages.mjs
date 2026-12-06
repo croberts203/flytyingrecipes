@@ -65,6 +65,7 @@ ol.steps{padding-left:22px;margin:0}ol.steps li{margin:0 0 12px;padding-left:4px
 .btn{display:inline-block;background:var(--cream);color:var(--navy);font-weight:800;text-decoration:none;padding:12px 20px;border-radius:999px}.btn.alt{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}.fly{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--navy)}
 .fly .pic{aspect-ratio:16/9;background:#1b2440 center/cover no-repeat}.fly .b{padding:10px 14px 14px}.fly h3{margin:0 0 2px;font-size:1.05rem}.fly .m{font-size:.85rem;color:var(--muted)}
+.fishphoto{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px;margin:6px 0 10px;display:block}
 .fc{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 16px;text-decoration:none;color:var(--navy);margin:16px 0}.fc b{display:block}.fc span{color:var(--muted);font-size:.9rem}.fc i{margin-left:auto;font-style:normal;font-size:1.6rem;color:var(--sea)}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}footer a{color:var(--muted)}`;
 
@@ -137,10 +138,12 @@ for (const f of flies) for (const x of f.fly_species || []) { if (!bySp.has(x.sp
 for (const s of species) {
   const list = bySp.get(s.id); if (!list?.length) continue;
   const canon = `${SITE}/fish/${s.slug}/`, n = short(s.common_name);
-  const body = `<div class="crumbs"><a href="/fly/">Fly recipes</a> › ${esc(n)}</div><h1>Flies for ${esc(n)}</h1>
+  const hasPhoto = fs.existsSync(new URL(`../img/fish/${s.slug}.webp`, import.meta.url));
+  const top = list.filter(f => f.is_starter).slice(0, 5);
+  const body = `<div class="crumbs"><a href="/fly/">Fly recipes</a> › ${esc(n)}</div>${hasPhoto ? `<img class="fishphoto" src="/img/fish/${s.slug}.webp" width="960" height="540" alt="${esc(n)}">` : ""}<h1>Flies for ${esc(n)}</h1>
 <p class="meta">${list.length} fly tying ${list.length === 1 ? "recipe" : "recipes"} for ${esc(s.common_name)}${s.scientific_name ? ` (<i>${esc(s.scientific_name)}</i>)` : ""}, each with a materials list and step-by-step instructions.</p>
-${fcLink(s)}<div class="grid">${list.map(flyCard).join("")}</div>${cta(null)}`;
-  write(`fish/${s.slug}/index.html`, shell({ title: `Best Flies for ${n}: ${list.length} Fly Tying Recipes | Fly Bench`, desc: `Fly tying recipes for ${n}: ${list.slice(0, 5).map(f => f.name).join(", ")}${list.length > 5 ? " and more" : ""}. Materials lists and step-by-step instructions.`, canon, img: photo(list[0])?.url, body,
+${fcLink(s)}${top.length >= 3 ? `<h2>Start with these</h2><div class="tags">${top.map(f => `<a class="tag" href="/fly/${f.slug}/">${esc(f.name)}</a>`).join("")}</div><h2>Every fly for ${esc(n.toLowerCase())}</h2>` : ""}<div class="grid">${list.map(flyCard).join("")}</div>${cta(null)}`;
+  write(`fish/${s.slug}/index.html`, shell({ title: `Best Flies for ${n}: ${list.length} Fly Tying Recipes | Fly Bench`, desc: `Fly tying recipes for ${n}: ${list.slice(0, 5).map(f => f.name).join(", ")}${list.length > 5 ? " and more" : ""}. Materials lists and step-by-step instructions.`, canon, img: hasPhoto ? `${SITE}/img/fish/${s.slug}.webp` : photo(list[0])?.url, body,
     ld: [{ "@context": "https://schema.org", "@type": "ItemList", name: `Flies for ${n}`, itemListElement: list.map((f, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/fly/${f.slug}/`, name: f.name })) }] }));
   urls.push(canon);
 }
