@@ -82,6 +82,7 @@
     if (f.water_type === "salt" || /saltwater|tarpon|bonefish|permit|\(salt/.test(t)) return "salt";
     if (/bass|panfish|popper|topwater|diver|slider|carp|gurgler|crayfish|crawfish/.test(t)) return "warm";
     if (/emerger|cripple/.test(t)) return "emerger";
+    if (/\(wet\)/.test(t)) return "wet"; // e.g. "Hopper (wet)": a pulled, sunk stillwater hopper
     if (/mayfly.*(dun|spinner|spent)/.test(t)) return "dry";
     if (/dry|hopper|\bdun\b|spinner|terrestrial|stillwater dry/.test(t)) return "dry";
     if (/wet|spider|soft hackle|loch/.test(t)) return "wet";
