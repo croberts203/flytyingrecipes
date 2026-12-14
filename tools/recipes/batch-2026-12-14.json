@@ -1,0 +1,982 @@
+[
+ {
+  "name": "Blonde Wulff",
+  "fly_type": "Dry fly (attractor)",
+  "water_type": "fresh",
+  "hook_sizes": "#8–#14 (standard dry)",
+  "difficulty": "intermediate",
+  "description": "One of Lee Wulff's original hair-wing dries: light tan hair for the tail and upright divided wings, a tan fur body and ginger hackle. It floats high in rough water and suggests a pale mayfly or caddis.",
+  "fishing_tips": "Fish it in riffles and pocket water where a bushy, visible fly helps. A good choice when pale mayflies or light caddis are about, and on mountain streams where trout look up.",
+  "imitates": "Pale mayflies and caddis; general attractor",
+  "hatch": "Summer, during pale mayfly and caddis hatches",
+  "species": [
+   21,
+   22,
+   23
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Standard dry fly hook, #8–#14",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Tan or brown 6/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Light tan elk or calf tail hair",
+    "hair"
+   ],
+   [
+    "Wings",
+    "Light tan elk or calf tail hair, upright and divided",
+    "hair"
+   ],
+   [
+    "Body",
+    "Light tan dubbing",
+    "dubbing"
+   ],
+   [
+    "Hackle",
+    "Light ginger cock hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Tie in a bunch of light hair for the wings about a third of a shank back from the eye, tips forward. Lift it upright with thread wraps in front and split it into two wings with figure-eight wraps.",
+   "Tie in a tail of light hair about one shank length long at the bend.",
+   "Dub a tapered tan body forward to just behind the wings.",
+   "Tie in two ginger hackles and wind them behind and in front of the wings.",
+   "Whip finish and varnish the head."
+  ],
+  "creator_name": "Lee Wulff"
+ },
+ {
+  "name": "Bucktail Caddis",
+  "fly_type": "Dry fly (caddis)",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#12 (2XL dry)",
+  "difficulty": "beginner",
+  "description": "An old Western caddis dry: a yellow or orange body palmered with brown hackle, a down-wing of bucktail or deer hair and a brown front hackle. Big, buoyant and easy to see, it imitates large adult caddis and October caddis.",
+  "fishing_tips": "Skate or twitch it across riffles and tailouts in the evening, or dead-drift it along banks. In the larger sizes it is a good October caddis pattern in the fall.",
+  "imitates": "Large adult caddis, including October caddis",
+  "hatch": "Late summer and fall evenings",
+  "species": [
+   21,
+   22,
+   23
+  ],
+  "mats": [
+   [
+    "Hook",
+    "2XL dry fly hook, #6–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Brown or orange 6/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Yellow or orange wool or dubbing",
+    "dubbing"
+   ],
+   [
+    "Body hackle",
+    "Brown cock hackle, palmered",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Natural brown bucktail or deer hair",
+    "hair"
+   ],
+   [
+    "Front hackle",
+    "Brown cock hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Tie in a brown hackle by the tip at the bend.",
+   "Dub or wrap a yellow or orange body to about a quarter of the shank behind the eye.",
+   "Palmer the hackle forward over the body in open turns and tie it off.",
+   "Tie in a down-wing of bucktail or deer hair over the body, reaching just past the bend. Trim the butts at an angle.",
+   "Wind a second brown hackle in front of the wing, whip finish and varnish."
+  ]
+ },
+ {
+  "name": "Thunder and Lightning (hairwing)",
+  "fly_type": "Salmon fly (hairwing)",
+  "water_type": "fresh",
+  "hook_sizes": "#4–#10 (salmon single or double)",
+  "difficulty": "advanced",
+  "description": "The hairwing version of the old Scottish classic: a black floss body with gold rib and orange palmered hackle, a blue throat and a brown hair wing. It is an all-round dark-water salmon fly, especially in peat-stained spate rivers.",
+  "fishing_tips": "Swing it on a floating or intermediate line in coloured water as a spate drops. The orange and blue show up well in dark water and low light.",
+  "imitates": "General Atlantic salmon attractor",
+  "hatch": "Summer and autumn, especially falling spate water",
+  "species": [
+   24,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Salmon single or double, #4–#10",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Tag",
+    "Oval gold tinsel and yellow floss",
+    "flash"
+   ],
+   [
+    "Tail",
+    "Golden pheasant crest",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Oval gold tinsel",
+    "flash"
+   ],
+   [
+    "Body",
+    "Black floss",
+    "body"
+   ],
+   [
+    "Body hackle",
+    "Orange cock hackle, palmered",
+    "feather"
+   ],
+   [
+    "Throat",
+    "Blue guinea fowl or blue jay",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Brown bucktail or brown squirrel tail",
+    "hair"
+   ],
+   [
+    "Cheeks",
+    "Jungle cock (optional)",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Wind a tag of a few turns of oval gold tinsel, then yellow floss, above the hook point.",
+   "Tie in a golden pheasant crest feather as the tail, curving up.",
+   "Tie in the oval gold rib and the orange hackle, then wind a smooth black floss body to just behind the eye.",
+   "Wind the rib forward in even turns, then palmer the orange hackle forward behind the rib and tie off.",
+   "Tie in a short beard of blue guinea or blue jay.",
+   "Tie in a slim wing of brown hair reaching to the end of the tail, add jungle cock cheeks if you like, and whip finish a neat black head."
+  ]
+ },
+ {
+  "name": "Delphi Silver",
+  "fly_type": "Loch wet fly",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#12 (wet or salmon)",
+  "difficulty": "intermediate",
+  "description": "An Irish sea trout and salmon fly from the Delphi fishery in Connemara. The body is flat silver in two halves, each with a black hackle at the joint, and the tail is jungle cock. Simple and very bright in peaty lough water.",
+  "fishing_tips": "Fish it on the point or middle of a loch team for sea trout and grilse, pulled steadily in a good wave. Also works in estuaries and on salmon rivers in low light.",
+  "imitates": "Small baitfish; general sea trout attractor",
+  "hatch": "Summer and autumn sea trout runs",
+  "species": [
+   22,
+   24
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Wet fly or low-water salmon hook, #6–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Two small jungle cock feathers, back to back",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Fine oval silver tinsel",
+    "flash"
+   ],
+   [
+    "Body",
+    "Flat silver tinsel, in two sections",
+    "flash"
+   ],
+   [
+    "Hackles",
+    "Black hen hackle, at the middle and at the front",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Tie in two small jungle cock feathers back to back at the bend as the tail.",
+   "Tie in oval silver rib and flat silver tinsel, and wind the rear half of the body in flat silver. Rib it and tie off at the middle of the shank.",
+   "Wind two or three turns of black hen hackle at the middle joint.",
+   "Tie in more rib and flat tinsel and wind the front half of the body the same way.",
+   "Wind a black hen hackle at the front, whip finish and varnish."
+  ]
+ },
+ {
+  "name": "Gosling",
+  "fly_type": "Loch wet fly",
+  "water_type": "fresh",
+  "hook_sizes": "#8–#10 (wet or longshank)",
+  "difficulty": "intermediate",
+  "description": "A traditional Irish lough mayfly pattern: a golden olive seal's fur body ribbed with gold, a cock pheasant tail and a double hackle of orange cock behind grey mallard flank. It is fished wet when the big mayflies are hatching.",
+  "fishing_tips": "Fish it on the bob or as a single wet in a good wave during the Irish mayfly hatch in May and June. It also works well dapped or fished just under the film when trout are taking emergers.",
+  "imitates": "Mayfly (Ephemera danica) duns and emergers",
+  "hatch": "May and June mayfly hatch",
+  "species": [
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Wet fly hook, #8–#10",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Brown or olive 8/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Cock pheasant tail fibres",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Oval gold tinsel",
+    "flash"
+   ],
+   [
+    "Body",
+    "Golden olive seal's fur or substitute",
+    "dubbing"
+   ],
+   [
+    "Hackle",
+    "Hot orange cock hackle",
+    "feather"
+   ],
+   [
+    "Front hackle",
+    "Grey mallard flank, natural or dyed olive",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Tie in a tail of a few cock pheasant tail fibres at the bend.",
+   "Tie in the gold rib and dub a golden olive seal's fur body to near the eye.",
+   "Wind the rib forward in open turns and tie off.",
+   "Wind two or three turns of orange cock hackle.",
+   "In front of it wind two turns of long grey mallard flank, whip finish and varnish."
+  ]
+ },
+ {
+  "name": "Golden Retriever",
+  "fly_type": "Steelhead fly",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#12 (2XL nymph or streamer)",
+  "difficulty": "beginner",
+  "description": "A very simple Great Lakes and Alaskan fly: a short tail of gold Krystal Flash and a body of gold or root beer Estaz or cactus chenille, often with a bead. It reads as an egg, a nymph or a bit of flesh, and steelhead and salmon love it.",
+  "fishing_tips": "Dead-drift it under an indicator or swing it slowly through runs and tailouts. Good for steelhead, lake-run browns and Pacific salmon in clear to slightly coloured water.",
+  "imitates": "Eggs, flesh and general attractor",
+  "hatch": "Autumn through spring, during salmon and steelhead runs",
+  "species": [
+   21,
+   22,
+   37
+  ],
+  "mats": [
+   [
+    "Hook",
+    "2XL nymph or streamer hook, #6–#12",
+    "hook"
+   ],
+   [
+    "Bead",
+    "Gold bead (optional)",
+    "eyes"
+   ],
+   [
+    "Thread",
+    "Orange or tan 6/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Gold or root beer Krystal Flash",
+    "flash"
+   ],
+   [
+    "Body",
+    "Gold or root beer Estaz or cactus chenille",
+    "synthetic"
+   ]
+  ],
+  "steps": [
+   "Slide on a gold bead if you are using one and start the thread behind it.",
+   "Tie in a short tail of a few strands of Krystal Flash, about half a shank long.",
+   "Tie in the Estaz at the bend and wrap it forward in touching turns, stroking the fibres back as you go.",
+   "Tie off behind the bead or eye and whip finish."
+  ]
+ },
+ {
+  "name": "Ishigaki Kebari",
+  "fly_type": "Wet fly (soft hackle)",
+  "water_type": "fresh",
+  "hook_sizes": "#10–#14 (wet or tenkara hook)",
+  "difficulty": "beginner",
+  "description": "Dr Hisao Ishigaki's tenkara fly: a plain thread body and a few turns of stiff hackle standing straight out. It has no tail and is meant to be tied fast and fished in many ways.",
+  "fishing_tips": "Fish it on a tenkara rod in mountain streams: dead-drift it, pulse it by lifting the rod tip, or hold it still in the current. The upright hackle opens and closes in the flow.",
+  "imitates": "General nymphs and emerging insects",
+  "hatch": "All season in mountain streams",
+  "species": [
+   21,
+   22,
+   23
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Wet fly or tenkara hook, #10–#14",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black or brown 6/0",
+    "thread"
+   ],
+   [
+    "Body",
+    "Tying thread",
+    "thread"
+   ],
+   [
+    "Hackle",
+    "Grizzly or brown hen or soft cock hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Wind a smooth, slightly tapered thread body from the bend to just behind the eye.",
+   "Tie in a hackle by the stem at the front.",
+   "Wind two or three turns, keeping the fibres standing straight out rather than swept back.",
+   "Tie off, whip finish and add a drop of varnish."
+  ],
+  "creator_name": "Hisao Ishigaki"
+ },
+ {
+  "name": "French Partridge Mayfly",
+  "fly_type": "Dry fly",
+  "water_type": "fresh",
+  "hook_sizes": "#8–#12 (long-shank dry)",
+  "difficulty": "intermediate",
+  "description": "An old English chalkstream mayfly: a natural raffia body ribbed with gold, an olive palmered body hackle and a big front hackle of speckled French partridge. The grey speckled hackle gives the look of mayfly wings.",
+  "fishing_tips": "Fish it to rising trout during the mayfly hatch on chalkstreams and lakes. A good choice when trout are fussy and refuse bushier patterns.",
+  "imitates": "Mayfly (Ephemera danica) duns",
+  "hatch": "Late May and early June",
+  "species": [
+   22,
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Long-shank dry fly hook, #8–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Brown or olive 8/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Cock pheasant tail fibres",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Fine oval gold tinsel",
+    "flash"
+   ],
+   [
+    "Body",
+    "Natural raffia or raffene",
+    "body"
+   ],
+   [
+    "Body hackle",
+    "Olive or ginger cock hackle, palmered",
+    "feather"
+   ],
+   [
+    "Front hackle",
+    "French (red-legged) partridge flank feather",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Tie in a tail of three or four pheasant tail fibres at the bend.",
+   "Tie in the gold rib, an olive hackle and the raffia at the bend.",
+   "Wind a slim raffia body to about a quarter of the shank behind the eye.",
+   "Palmer the olive hackle forward over the body, then wind the rib through it to lock it in.",
+   "Tie in a French partridge flank feather and wind two or three turns as the front hackle. Whip finish."
+  ]
+ },
+ {
+  "name": "Loch Ordie",
+  "fly_type": "Dry fly (dapping)",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#12 (wet or dry)",
+  "difficulty": "beginner",
+  "description": "A classic Scottish dapping fly made of nothing but hackles: several brown cock hackles wound along the shank with a white hackle at the front. It looks like a big fluttering insect on the surface.",
+  "fishing_tips": "Dap it from a drifting boat on a long rod and floss line in a good wave, letting it bounce across the top. Smaller sizes also work as a bob fly on a loch team.",
+  "imitates": "Large surface insects",
+  "hatch": "Summer and autumn on lochs",
+  "species": [
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Wet or dry fly hook, #6–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Brown 6/0",
+    "thread"
+   ],
+   [
+    "Body hackles",
+    "Three or four brown cock hackles",
+    "feather"
+   ],
+   [
+    "Front hackle",
+    "White cock hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Start the thread at the bend and tie in the first brown hackle.",
+   "Wind it forward in close turns over part of the shank and tie off.",
+   "Repeat with more brown hackles until the shank is covered almost to the eye.",
+   "Wind a white cock hackle at the front, whip finish and varnish."
+  ]
+ },
+ {
+  "name": "Black Fairy",
+  "fly_type": "Salmon fly",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#12 (low-water salmon or double)",
+  "difficulty": "intermediate",
+  "description": "A simple old Scottish salmon fly: a black body ribbed with gold, a crest tail, a black throat and a bronze mallard wing. It is a classic low-water fly for summer salmon and sea trout.",
+  "fishing_tips": "Fish it small on a floating line in low, clear summer water and in the evening. It is also a good sea trout fly at night.",
+  "imitates": "General Atlantic salmon attractor",
+  "hatch": "Summer low water",
+  "species": [
+   24,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Low-water salmon single or double, #6–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Tag",
+    "Oval gold tinsel",
+    "flash"
+   ],
+   [
+    "Tail",
+    "Golden pheasant crest",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Oval gold tinsel",
+    "flash"
+   ],
+   [
+    "Body",
+    "Black seal's fur or black floss",
+    "dubbing"
+   ],
+   [
+    "Throat",
+    "Black hen hackle",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Bronze mallard (or black squirrel for a hairwing)",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Wind a few turns of oval gold tinsel as a tag.",
+   "Tie in a golden pheasant crest as the tail.",
+   "Tie in the rib and make a slim black body to just behind the eye.",
+   "Wind the rib forward in even turns.",
+   "Add a sparse black throat hackle.",
+   "Tie in a low wing of bronze mallard reaching to the tail, and whip finish a neat black head."
+  ]
+ },
+ {
+  "name": "Silver Blue",
+  "fly_type": "Salmon fly",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#12 (low-water salmon)",
+  "difficulty": "intermediate",
+  "description": "A classic low-water salmon fly: a flat silver body with oval silver rib, a crest tail, a bright blue throat and a teal or pintail flank wing. It is light and bright for clear summer water and for fresh-run fish.",
+  "fishing_tips": "Use it on a floating line in clear, low water and in bright conditions. It is also a good sea trout fly and works in estuaries.",
+  "imitates": "Small silvery baitfish; general attractor",
+  "hatch": "Summer low water",
+  "species": [
+   24,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Low-water salmon hook, #6–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Tag",
+    "Oval silver tinsel",
+    "flash"
+   ],
+   [
+    "Tail",
+    "Golden pheasant crest",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Oval silver tinsel",
+    "flash"
+   ],
+   [
+    "Body",
+    "Flat silver tinsel",
+    "flash"
+   ],
+   [
+    "Throat",
+    "Bright blue hen hackle",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Teal or pintail flank (or grey squirrel for a hairwing)",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Wind a few turns of oval silver tinsel as a tag.",
+   "Tie in a golden pheasant crest as the tail.",
+   "Tie in the oval rib and flat silver tinsel and wind a smooth silver body to near the eye.",
+   "Wind the rib forward and tie off.",
+   "Add a sparse blue throat hackle.",
+   "Tie in a slim teal flank wing low over the body and whip finish."
+  ]
+ },
+ {
+  "name": "Jeannie",
+  "fly_type": "Salmon fly",
+  "water_type": "fresh",
+  "hook_sizes": "#6–#12 (low-water salmon)",
+  "difficulty": "intermediate",
+  "description": "A Scottish low-water salmon fly with a two-part body: yellow floss at the back and black floss in front, ribbed with silver, with a black throat and bronze mallard wing.",
+  "fishing_tips": "Fish it on a floating line in summer low water. The yellow butt gives a small trigger point that salmon often take in clear water.",
+  "imitates": "General Atlantic salmon attractor",
+  "hatch": "Summer low water",
+  "species": [
+   24,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Low-water salmon hook, #6–#12",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Tag",
+    "Oval silver tinsel",
+    "flash"
+   ],
+   [
+    "Tail",
+    "Golden pheasant crest",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Oval silver tinsel",
+    "flash"
+   ],
+   [
+    "Body",
+    "Rear third yellow floss, front two thirds black floss",
+    "body"
+   ],
+   [
+    "Throat",
+    "Black hen hackle",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Bronze mallard (or brown squirrel for a hairwing)",
+    "feather"
+   ],
+   [
+    "Cheeks",
+    "Jungle cock (optional)",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Wind a small silver tag and tie in a golden pheasant crest tail.",
+   "Tie in the rib and wind yellow floss over the rear third of the body.",
+   "Wind black floss over the front two thirds.",
+   "Rib the whole body with oval silver in even turns.",
+   "Add a sparse black throat, then a low bronze mallard wing, jungle cock cheeks if you like, and whip finish."
+  ]
+ },
+ {
+  "name": "Grease Liner",
+  "fly_type": "Steelhead fly (waker)",
+  "water_type": "fresh",
+  "hook_sizes": "#4–#8 (low-water or dry)",
+  "difficulty": "intermediate",
+  "description": "Harry Lemire's waking steelhead fly: a dark dubbed body, a sparse grizzly hackle and a wing of dark deer or elk hair whose butts are left forward as a short head. It pushes a V-wake across the surface on the swing.",
+  "fishing_tips": "Grease the fly and swing it across tailouts and riffles on a floating line so it wakes on the surface. Best for summer steelhead in low, clear water and in low light.",
+  "imitates": "Large surface insects; waking attractor",
+  "hatch": "Summer and early autumn steelhead",
+  "species": [
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Low-water salmon or heavy dry fly hook, #4–#8",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 6/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Dark deer or elk hair",
+    "hair"
+   ],
+   [
+    "Body",
+    "Black or dark brown dubbing",
+    "dubbing"
+   ],
+   [
+    "Hackle",
+    "Grizzly cock hackle, sparse",
+    "feather"
+   ],
+   [
+    "Wing and head",
+    "Dark deer or elk hair, butts left forward",
+    "hair"
+   ]
+  ],
+  "steps": [
+   "Tie in a short tail of dark deer hair at the bend.",
+   "Dub a body forward to about a third of the shank behind the eye.",
+   "Wind two or three turns of grizzly hackle and trim the top fibres.",
+   "Tie in a bunch of dark hair with the tips back over the body as a wing, leaving the butts sticking forward over the eye.",
+   "Trim the butts into a short, flat head, whip finish behind them and cement."
+  ],
+  "creator_name": "Harry Lemire"
+ },
+ {
+  "name": "Winter Brown",
+  "fly_type": "Wet fly (spider)",
+  "water_type": "fresh",
+  "hook_sizes": "#14–#16 (wet)",
+  "difficulty": "beginner",
+  "description": "A North Country spider: an orange silk body, a peacock herl head and a sparse hackle from the inside of a woodcock wing. It suggests early-season stoneflies and dark olives.",
+  "fishing_tips": "Fish it as part of a team of spiders upstream or across and down in spring. It is best early in the season when small dark stoneflies are hatching.",
+  "imitates": "Needle flies and small dark stoneflies; early olives",
+  "hatch": "Early spring",
+  "species": [
+   22,
+   21
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Light wet fly hook, #14–#16",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Orange silk",
+    "thread"
+   ],
+   [
+    "Body",
+    "Orange silk",
+    "thread"
+   ],
+   [
+    "Hackle",
+    "Woodcock under-covert (inside wing) feather",
+    "feather"
+   ],
+   [
+    "Head",
+    "Peacock herl",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Wind a slim orange silk body from the bend to near the eye.",
+   "Tie in a woodcock under-covert feather and wind two turns as a sparse hackle.",
+   "Tie in one strand of peacock herl and wind a small head in front of the hackle.",
+   "Whip finish with the orange silk."
+  ]
+ },
+ {
+  "name": "Sweep",
+  "fly_type": "Salmon fly (hairwing)",
+  "water_type": "fresh",
+  "hook_sizes": "#4–#10 (salmon single or double)",
+  "difficulty": "intermediate",
+  "description": "An all-black Scottish salmon fly: a black floss body with gold rib, a crest tail, a black throat and a black wing, with blue cheeks. A good choice in dark water and low light.",
+  "fishing_tips": "Fish it in coloured water, at dusk and in the evening. Use larger sizes in high water and small ones in summer.",
+  "imitates": "General Atlantic salmon attractor",
+  "hatch": "All season; best in low light and dark water",
+  "species": [
+   24,
+   22
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Salmon single or double, #4–#10",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 8/0",
+    "thread"
+   ],
+   [
+    "Tag",
+    "Oval gold tinsel",
+    "flash"
+   ],
+   [
+    "Tail",
+    "Golden pheasant crest",
+    "feather"
+   ],
+   [
+    "Rib",
+    "Oval gold tinsel",
+    "flash"
+   ],
+   [
+    "Body",
+    "Black floss",
+    "body"
+   ],
+   [
+    "Throat",
+    "Black cock or hen hackle",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Black squirrel tail (or black crow in the classic)",
+    "hair"
+   ],
+   [
+    "Cheeks",
+    "Blue kingfisher or blue-dyed substitute",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Wind a small gold tag and tie in a crest tail.",
+   "Tie in the rib and wind a slim black floss body.",
+   "Rib the body in even turns.",
+   "Add a black throat hackle.",
+   "Tie in a slim black wing reaching to the tail.",
+   "Add short blue cheeks on each side and whip finish a black head."
+  ]
+ },
+ {
+  "name": "Dark Spruce",
+  "fly_type": "Streamer (featherwing)",
+  "water_type": "fresh",
+  "hook_sizes": "#2–#8 (4XL streamer)",
+  "difficulty": "intermediate",
+  "description": "The dark version of the Spruce Fly: a peacock sword tail, a body of red floss at the back and peacock herl in front, and a wing and collar of dark furnace hackle.",
+  "fishing_tips": "Swing or strip it for trout and sea-run cutthroat, particularly in clear water and for larger browns. Fish it on a sink-tip in deeper runs.",
+  "imitates": "Small baitfish and juvenile trout",
+  "hatch": "All season",
+  "species": [
+   22,
+   21,
+   23
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Streamer hook, 4XL, #2–#8",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Black 6/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Peacock sword fibres",
+    "feather"
+   ],
+   [
+    "Rear body",
+    "Red floss",
+    "body"
+   ],
+   [
+    "Front body",
+    "Peacock herl",
+    "feather"
+   ],
+   [
+    "Wing",
+    "Two pairs of furnace hackles, splayed",
+    "feather"
+   ],
+   [
+    "Collar",
+    "Furnace cock hackle",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Tie in a short tail of peacock sword fibres at the bend.",
+   "Wind red floss over the rear third of the shank.",
+   "Tie in several peacock herls and wind them forward over the front two thirds, twisting them with thread for strength.",
+   "Tie in two pairs of furnace hackles, curving outward, as the wing.",
+   "Wind a furnace hackle collar in front, whip finish and varnish."
+  ]
+ },
+ {
+  "name": "Gray Fox",
+  "fly_type": "Dry fly",
+  "water_type": "fresh",
+  "hook_sizes": "#12–#14 (standard dry)",
+  "difficulty": "intermediate",
+  "description": "Preston Jennings's Catskill dry for the larger light-coloured mayflies of late spring: ginger tail, a fawn fox fur body, mallard flank wings and mixed ginger and grizzly hackle.",
+  "fishing_tips": "Fish it during the Gray Fox and March Brown hatches on Eastern freestone rivers, dead-drifted in riffles and runs in the afternoon.",
+  "imitates": "Gray Fox and March Brown mayflies (Maccaffertium)",
+  "hatch": "Late May and June",
+  "species": [
+   21,
+   22,
+   23
+  ],
+  "mats": [
+   [
+    "Hook",
+    "Standard dry fly hook, #12–#14",
+    "hook"
+   ],
+   [
+    "Thread",
+    "Tan or primrose 8/0",
+    "thread"
+   ],
+   [
+    "Tail",
+    "Ginger hackle fibres",
+    "feather"
+   ],
+   [
+    "Wings",
+    "Mallard flank, upright and divided",
+    "feather"
+   ],
+   [
+    "Body",
+    "Light fawn red fox fur",
+    "dubbing"
+   ],
+   [
+    "Hackle",
+    "Light ginger and grizzly, mixed",
+    "feather"
+   ]
+  ],
+  "steps": [
+   "Tie in a bunch of mallard flank about a third of the shank back from the eye, stand it up and split it into two wings.",
+   "Tie in a tail of ginger hackle fibres about one shank length long.",
+   "Dub a tapered fawn fox fur body to just behind the wings.",
+   "Tie in one ginger and one grizzly hackle and wind them together behind and in front of the wings.",
+   "Whip finish and varnish the head."
+  ],
+  "creator_name": "Preston Jennings"
+ }
+]
