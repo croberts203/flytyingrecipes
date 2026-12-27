@@ -691,6 +691,10 @@ const FLY_SHOPS = [
     blurb:"Fly tying tools, UV resins, floatants and eco-friendly fly fishing gear.",
     links:[["All fly tying","https://loonoutdoors.com/collections/all-fly-tying"],["Tying tools","https://loonoutdoors.com/collections/tying-tools"],["Floatants","https://loonoutdoors.com/collections/floatants"]],
     search:q=>`https://loonoutdoors.com/search?q=${encodeURIComponent(q)}` },
+  { name:"Renzetti & Mayfly Outdoors", home:"https://mayflyoutdoors.com/pages/renzetti", ref:"",
+    blurb:"Renzetti and Dyna-King vises and tools, plus Just Add H2O and Textreme materials. Renzetti sent us the barcodes, so all four brands scan straight onto your bench.",
+    links:[["Renzetti vises","https://mayflyoutdoors.com/collections/renzetti-vises"],["All Renzetti","https://mayflyoutdoors.com/collections/renzetti-products"],["Dyna-King vises","https://mayflyoutdoors.com/collections/dyna-king"],["Just Add H2O","https://mayflyoutdoors.com/search?q=just+add+h2o"],["Textreme","https://mayflyoutdoors.com/search?q=textreme"]],
+    search:q=>`https://mayflyoutdoors.com/search?q=${encodeURIComponent(q)}` },
 ];
 // Adds the shop's referral to a link: a "?key=value" string is appended as a query parameter.
 function shopRefUrl(sh,u){ if(!sh.ref) return u; try{ const x=new URL(u); new URLSearchParams(sh.ref.replace(/^\?/,"")).forEach((v,k)=>x.searchParams.set(k,v)); return x.toString(); }catch(e){ return u; } }
@@ -1538,7 +1542,7 @@ function editInvItem(i){
 function pickMaterial({ title, barcode=null, prefill={}, lookup=null, onPick }){
   const found = lookup && lookup.found;
   const s=sheet(`<h2>${esc(title)}</h2>${barcode?`<p class="small muted">Barcode ${esc(barcode)} isn't in Fly Bench yet. Name it once and it's saved for everyone.</p>`:""}
-    ${found?`<div class="card rules" style="padding:10px;margin-bottom:8px"><div class="small muted">Found online</div><b>${esc(lookup.source_title||lookup.name)}</b><div class="small muted" style="margin-top:4px">We filled in the details below. Check them (online listings can be off), pick a match if it's already in the app, or tap Create & add.</div></div>`
+    ${found?`<div class="card rules" style="padding:10px;margin-bottom:8px"><div class="small muted">${lookup.source==="maker"?`From ${esc(lookup.brand)}'s own product list`:"Found online"}</div><b>${esc(lookup.source_title||lookup.name)}</b><div class="small muted" style="margin-top:4px">We filled in the details below. ${lookup.source==="maker"?"Pick a match":"Check them (online listings can be off), pick a match"} if it's already in the app, or tap Create & add.</div></div>`
       : barcode ? `<div class="card rules" style="padding:10px;margin-bottom:8px"><b>✓ Barcode read</b><div class="small muted" style="margin-top:4px">${lookup && lookup.message ? esc(lookup.message) : "This product isn't in the online barcode databases yet."} Search below in case it's already in the app, or type its name, brand and color once. Then it's recognized for everyone.</div></div>` : ""}
     <input type="search" id="mq" placeholder="Search materials already in the app…" value="${esc(prefill.name||"")}">
     <div id="mres" style="margin:8px 0"></div>
@@ -1564,8 +1568,12 @@ function pickMaterial({ title, barcode=null, prefill={}, lookup=null, onPick }){
     s.remove(); onPick(m); };
   return s;
 }
-/* Unknown barcode → UPCitemdb, through the upc-lookup edge function (cached, capped at the free 100/day) */
+/* Unknown barcode → the makers' own lists first (partnerupc.js, loaded on first use), then UPCitemdb through the
+   upc-lookup edge function (cached, capped at the free 100/day) */
+let partnerUPC=null;
+function loadPartnerUPC(){ return partnerUPC ||= new Promise(ok=>{ if(window.FBPartnerUPC) return ok(window.FBPartnerUPC); const s=document.createElement("script"); s.src="/partnerupc.js"; s.onload=()=>ok(window.FBPartnerUPC||null); s.onerror=()=>{ partnerUPC=null; s.remove(); ok(null); }; document.head.appendChild(s); setTimeout(()=>ok(window.FBPartnerUPC||null), 6000); }); }
 async function lookupUPC(code){
+  try{ const hit=(await loadPartnerUPC())?.find(code); if(hit) return hit; }catch(e){}
   try{
     const run = sb.functions.invoke("upc-lookup", { body:{ barcode:code } });
     const { data, error } = await Promise.race([run, new Promise(r=>setTimeout(()=>r({ error:"timeout" }), 9000))]);
@@ -1737,7 +1745,7 @@ async function openDeskScan(){
     const qty = `<label class="small" style="margin:0">Qty</label><input type="number" min="1" step="1" value="${it.n}" data-n="${it.key}" style="width:70px">`;
     if(it.status==="known") return `<div class="card deskit">${head}<div class="row"><div class="grow"><b>${esc(matLabel(it.material))}</b></div>${qty}<button class="btn sm" data-one="${it.key}">Save</button><button class="btn sm alt" data-x="${it.key}">✕</button></div></div>`;
     const f = it.form, L = it.lookup;
-    return `<div class="card deskit new">${head}${L?.found?`<div class="small">Found online: <b>${esc(L.source_title||L.name)}</b> — check the details.</div>`:`<div class="small">${esc(L?.message||"Not in the barcode databases yet.")} Name it once and it's recognized for everyone.</div>`}
+    return `<div class="card deskit new">${head}${L?.found?`<div class="small">${L.source==="maker"?"From the maker":"Found online"}: <b>${esc(L.source_title||L.name)}</b> — check the details.</div>`:`<div class="small">${esc(L?.message||"Not in the barcode databases yet.")} Name it once and it's recognized for everyone.</div>`}
       <div class="row"><input data-f="name" data-k="${it.key}" value="${esc(f.name)}" placeholder="Name (Ice Dub, Bucktail…)" class="grow"><input data-f="brand" data-k="${it.key}" value="${esc(f.brand)}" placeholder="Brand" style="width:28%"></div>
       <div class="row"><input data-f="color" data-k="${it.key}" value="${esc(f.color)}" placeholder="Color" class="grow"><input data-f="size" data-k="${it.key}" value="${esc(f.size)}" placeholder="Size" style="width:22%"><select data-f="category" data-k="${it.key}" style="width:30%">${CATEGORIES.map(c=>`<option value="${c}" ${f.category===c?"selected":""}>${CAT_LABEL[c]}</option>`).join("")}</select></div>
       <div class="row">${qty}<span class="grow"></span><button class="btn sm alt" data-match="${it.key}">Already in the app?</button><button class="btn sm" data-one="${it.key}">Create & add</button><button class="btn sm alt" data-x="${it.key}">✕</button></div></div>`;
