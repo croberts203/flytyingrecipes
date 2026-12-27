@@ -60,6 +60,7 @@
   function check() {
     pending = null;
     if (window.FBFeatures && !FBFeatures.isOn("tips")) return;
+    if (document.querySelector(".welcome")) return; // the welcome screens come first; closing them brings the tips up
     if (Tour.active() || (/[?&]demo/.test(location.search) && !/[?&]tips/.test(location.search))) return;
     // features that open over the page come first
     if (visible("#scanner")) return Tour.later("fb.scanner", T.scanner, { delay: 700 });
