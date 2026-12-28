@@ -5,7 +5,7 @@
   if (!window.Tour) return;
   var T = {
     flies: [
-      { el: null, title: "Welcome to Fly Bench", text: "A quick tour of the recipes. Tap <b>Next</b>, or <b>Skip tips</b> anytime — you can see them again from your account." },
+      { el: null, title: "Take a quick look around?", text: "A few short tips on the recipes screen. Tap <b>Next</b>, or <b>Skip tips</b> anytime — you can see them again from your account." },
       { el: "#fsp", title: "Pick a fish", text: "Tap the fish you're after to see flies that catch it." },
       { el: "#fq", title: "Or search", text: "Search by fly name, material or style — Clouser, crab, EP fiber…" },
       { el: "#fcan", title: "What can I tie right now?", text: "Shows only flies you have every material for, from your bench inventory." },
@@ -60,7 +60,7 @@
   function check() {
     pending = null;
     if (window.FBFeatures && !FBFeatures.isOn("tips")) return;
-    if (document.querySelector(".welcome")) return; // the welcome screens come first; closing them brings the tips up
+    if (document.querySelector(".welcome, .fxprompt")) return; // the welcome screens, then the "What do you want Fly Bench for?" card, come first
     if (Tour.active() || (/[?&]demo/.test(location.search) && !/[?&]tips/.test(location.search))) return;
     // features that open over the page come first
     if (visible("#scanner")) return Tour.later("fb.scanner", T.scanner, { delay: 700 });
