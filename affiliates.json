@@ -1,5 +1,5 @@
 {
-  "_note": "One place for affiliate IDs used by Fly Bench, flytyingrecipes.org and fishforecast.net. Leave amazon_tag empty until Amazon Associates approves the account; links still work without it.",
-  "amazon_tag": "",
+  "_note": "One place for affiliate IDs used by Fly Bench, flytyingrecipes.org and fishforecast.net. Links are left untagged inside app-store builds, because Amazon only credits apps it has approved.",
+  "amazon_tag": "cdrstudios-20",
   "amazon_disclosure": "As an Amazon Associate I earn from qualifying purchases."
 }
