@@ -698,8 +698,50 @@ const FLY_SHOPS = [
 ];
 // Adds the shop's referral to a link: a "?key=value" string is appended as a query parameter.
 function shopRefUrl(sh,u){ if(!sh.ref) return u; try{ const x=new URL(u); new URLSearchParams(sh.ref.replace(/^\?/,"")).forEach((v,k)=>x.searchParams.set(k,v)); return x.toString(); }catch(e){ return u; } }
+function shopTabs(on){ return `<div class="row" role="tablist" style="gap:6px;margin:4px 0 12px"><button class="btn sm ${on==="amazon"?"":"alt"}" role="tab" aria-selected="${on==="amazon"}" data-shoptab="amazon">Order from Amazon</button><button class="btn sm ${on==="shops"?"":"alt"}" role="tab" aria-selected="${on==="shops"}" data-shoptab="shops">Fly shops</button></div>`; }
+function wireShopTabs(){ view.querySelectorAll("[data-shoptab]").forEach(b=>b.onclick=()=>{ S.shopTab=b.dataset.shoptab; renderShop(); window.scrollTo(0,0); }); }
+// Everything the tyer is short of: bench items that are out or low, what their saved flies still need,
+// and the one material standing between them and flies they can almost tie. Same material = one row.
+function missingForAmazon(){
+  const rows=new Map(), add=(label, why, extra={})=>{ const clean=cleanBuy(label); if(!clean) return; const k=(extra.material_id?"m"+extra.material_id:"t"+clean.toLowerCase());
+    const r=rows.get(k)||{ key:k, label:clean, material_id:extra.material_id||null, category:extra.category||"other", why:new Set(), flies:new Set(), rank:9 };
+    if(why.fly) r.flies.add(why.fly); if(why.tag) r.why.add(why.tag); r.rank=Math.min(r.rank, why.rank); rows.set(k,r); };
+  if(!S.user) return [];
+  S.inventory.filter(i=>Number(i.quantity) <= Number(i.low_stock_at ?? 0)).forEach(i=>add(matLabel(i.material), { tag:Number(i.quantity)===0?"Out on your bench":"Running low", rank:0 }, { material_id:i.material_id, category:i.material.category }));
+  const flies=S.flies||[];
+  flies.filter(f=>S.favs?.has(f.id)).forEach(f=>(f.fly_materials||[]).filter(m=>!optionalMat(m) && matStatus(m)==="need").forEach(m=>add(m.material_text, { fly:f.name, rank:1 }, { material_id:m.material_id, category:m.category })));
+  flies.filter(f=>!S.favs?.has(f.id) && missingCount(f)===1).slice(0,40).forEach(f=>(f.fly_materials||[]).filter(m=>!optionalMat(m)).filter(m=>{ const st=matStatus(m); return !(st==="have" || (st==="maybe" && SUBBABLE.has(m.category))); }).forEach(m=>add(m.material_text, { fly:f.name, rank:2 }, { material_id:m.material_id, category:m.category })));
+  return [...rows.values()].sort((a,b)=>a.rank-b.rank || b.flies.size-a.flies.size).slice(0,60);
+}
+function renderAmazonOrder(){
+  const list=missingForAmazon(), off=S.amazonOff||(S.amazonOff=new Set());
+  const groups=[["Out or low on your bench",0],["For your saved flies",1],["One material away from more flies",2]];
+  const rowHtml=r=>{ const why=[...r.why].join(" · "), fl=[...r.flies]; return `<label class="card row" style="padding:10px 12px;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" data-amz="${esc(r.key)}" ${off.has(r.key)?"":"checked"} style="width:auto"><span class="grow"><b>${esc(r.label)}</b><span class="small muted" style="display:block">${esc(why)}${why&&fl.length?" · ":""}${fl.length?"For "+esc(fl.slice(0,3).join(", "))+(fl.length>3?` and ${fl.length-3} more`:""):""}</span></span><a class="btn sm" href="${esc(amazonUrl(shopQuery(r.label)))}" target="_blank" rel="noopener sponsored" data-amzgo="${esc(r.key)}">Amazon ↗</a></label>`; };
+  view.innerHTML = `<h2 style="margin:4px 0 6px">Shop</h2>${shopTabs("amazon")}
+  ${!S.user?`<div class="card"><h3 style="margin:0 0 6px">Order what you're missing</h3><p class="small" style="margin:0 0 10px">Sign in and add what's on your bench. Fly Bench then lists what you're out of, what your saved flies need and the one material you're missing for flies you can almost tie, each with an Amazon link.</p><button class="btn" id="amzSign">Sign in</button></div>`
+  : !list.length?`<div class="card"><h3 style="margin:0 0 6px">Nothing missing right now</h3><p class="small" style="margin:0">Your bench covers your saved flies and nothing is out or low. Save more flies with ♡ or set low-stock levels on the Materials tab, and anything you're short of shows up here.</p></div>`
+  : `<div class="card" style="position:sticky;top:0;z-index:2"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b class="grow" id="amzCount"></b><button class="btn sm alt" id="amzCopy">Copy list</button><button class="btn sm" id="amzNext">Shop the list on Amazon ↗</button></div><p class="small muted" style="margin:6px 0 0">Opens one item at a time; tap again for the next. When you're back, Fly Bench asks what you bought and adds it to your bench.</p></div>
+    ${groups.map(([t,rk])=>{ const g=list.filter(r=>r.rank===rk); return g.length?`<h3 style="margin:14px 0 2px">${t} <span class="small muted">(${g.length})</span></h3>${g.map(rowHtml).join("")}`:""; }).join("")}`}
+  <div class="card"><label for="amzQ">Search Amazon for anything else</label><div class="row" style="gap:8px;margin-top:6px"><input type="search" id="amzQ" class="grow" placeholder="e.g. UV resin, rabbit strip, tungsten beads"><button class="btn sm" id="amzQGo">Search</button></div></div>
+  ${amazonTagged()?`<p class="small muted">${esc(AFF.amazon_disclosure)}</p>`:""}`;
+  wireShopTabs();
+  if($("#amzSign")) $("#amzSign").onclick=()=>openAuth();
+  const go=q=>window.open(amazonUrl(shopQuery(q)),"_blank","noopener");
+  $("#amzQGo").onclick=()=>{ const q=$("#amzQ").value.trim(); if(q) go(q); };
+  $("#amzQ").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#amzQGo").click(); } };
+  if(!list.length) return;
+  const picked=()=>list.filter(r=>!off.has(r.key));
+  let at=0;
+  const upd=()=>{ const p=picked(); $("#amzCount").textContent=`${p.length} item${p.length===1?"":"s"} to order`; $("#amzNext").disabled=!p.length; $("#amzNext").textContent=!p.length?"Nothing ticked":at===0?"Shop the list on Amazon ↗":at<p.length?`Next: ${at+1} of ${p.length} ↗`:"Start over ↺"; };
+  view.querySelectorAll("[data-amz]").forEach(c=>c.onchange=()=>{ c.checked?off.delete(c.dataset.amz):off.add(c.dataset.amz); at=0; upd(); });
+  view.querySelectorAll("[data-amzgo]").forEach(a=>a.addEventListener("click",()=>{ const r=list.find(x=>x.key===a.dataset.amzgo); if(r) trackBuy({label:r.label, material_id:r.material_id, category:r.category}); }));
+  $("#amzNext").onclick=()=>{ const p=picked(); if(!p.length) return; if(at>=p.length){ at=0; upd(); return; } const r=p[at++]; trackBuy({label:r.label, material_id:r.material_id, category:r.category}); go(r.label); upd(); };
+  $("#amzCopy").onclick=async()=>{ const txt="Fly tying materials to order:\n"+picked().map(r=>"• "+r.label).join("\n"); try{ await navigator.clipboard.writeText(txt); toast("List copied"); }catch{ sheet(`<h3>Shopping list</h3><textarea style="min-height:180px">${esc(txt)}</textarea>`); } };
+  upd();
+}
 function renderShop(){
-  view.innerHTML = `<h2 style="margin:4px 0 6px">Shop</h2><p class="small muted" style="margin:0 0 12px">Materials and tools from independent fly shops. Links open the shop's own site.</p>
+  if((S.shopTab||"amazon")==="amazon") return renderAmazonOrder();
+  view.innerHTML = `<h2 style="margin:4px 0 6px">Shop</h2>${shopTabs("shops")}<p class="small muted" style="margin:0 0 12px">Materials and tools from independent fly shops. Links open the shop's own site.</p>
   <div class="card"><label for="shopQ">Find a material at these shops</label><div class="row" style="gap:8px;margin-top:6px"><input type="search" id="shopQ" class="grow" placeholder="e.g. UV resin, rabbit strip, tungsten beads"></div>
     <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${FLY_SHOPS.map((sh,i)=>`<button class="btn sm" data-shs="${i}">Search ${esc(sh.name)}</button>`).join("")}</div></div>
   ${FLY_SHOPS.map(sh=>`<div class="card"><h3 style="margin:0 0 4px"><a href="${esc(shopRefUrl(sh,sh.home))}" target="_blank" rel="noopener">${esc(sh.name)} ↗</a></h3>
@@ -707,6 +749,7 @@ function renderShop(){
     <div class="row" style="gap:8px;flex-wrap:wrap">${sh.links.map(([t,u])=>`<a class="btn sm" href="${esc(u.includes("youtube.com")?u:shopRefUrl(sh,u))}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div></div>`).join("")}
   ${FLY_SHOPS.some(sh=>sh.ref)?`<p class="small muted">Fly Bench may earn a small commission on purchases through these links, at no extra cost to you.</p>`:""}`;
   view.querySelectorAll("[data-shs]").forEach(b=>b.onclick=()=>{ const q=$("#shopQ").value.trim()||"fly tying"; const sh=FLY_SHOPS[+b.dataset.shs]; window.open(shopRefUrl(sh,sh.search(q)),"_blank","noopener"); });
+  wireShopTabs();
 }
 
 /* ================= HOW-TO (techniques) ================= */
@@ -1390,11 +1433,16 @@ function openSubscribe(){
 /* ---------------- buying materials ---------------- */
 const SHOPS = {
   google: { name:"Lowest price across stores (Google Shopping, cheapest first)", url:q=>`https://www.google.com/search?tbm=shop&tbs=p_ord:p&q=${encodeURIComponent(q)}` },
-  amazon: { name:"Amazon (cheapest first)", url:q=>`https://www.amazon.com/s?k=${encodeURIComponent(q)}&s=price-asc-rank` },
+  amazon: { name:"Amazon (cheapest first)", url:q=>amazonUrl(q,"price-asc-rank") },
   mro:    { name:"Mad River Outfitters", url:q=>`https://www.madriveroutfitters.com/?s=${encodeURIComponent(q)}&post_type=product` },
   loon:   { name:"Loon Outdoors", url:q=>`https://loonoutdoors.com/search?q=${encodeURIComponent(q)}` },
   ebay:   { name:"eBay (cheapest incl. shipping)", url:q=>`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&_sop=15` },
 };
+/* ---------- Amazon Associates: one shared config (affiliates.json) for all Tie & Tide sites ---------- */
+const AFF = { amazon_tag:"", amazon_disclosure:"As an Amazon Associate, Tie & Tide earns from qualifying purchases." };
+fetch("affiliates.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){ Object.assign(AFF,j); if(S.tab==="shop") render(); } }).catch(()=>{});
+function amazonUrl(q, sort){ const u=new URL("https://www.amazon.com/s"); u.searchParams.set("k", q); if(sort) u.searchParams.set("s", sort); if(/^[a-z0-9-]{3,40}-2\d$/i.test(AFF.amazon_tag||"")) u.searchParams.set("tag", AFF.amazon_tag); return u.toString(); }
+const amazonTagged = () => /^[a-z0-9-]{3,40}-2\d$/i.test(AFF.amazon_tag||"");
 const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch{ return d; } };
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} };
 const shopKey = () => SHOPS[lsGet("fb_shop","google")] ? lsGet("fb_shop","google") : "google";
