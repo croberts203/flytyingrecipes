@@ -1448,7 +1448,8 @@ const lsSet=(k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 const shopKey = () => SHOPS[lsGet("fb_shop","google")] ? lsGet("fb_shop","google") : "google";
 const shopQuery = q => /fly|hook|thread|bucktail|dubbing|chenille|flash|marabou|eyes/i.test(q) ? q : `${q} fly tying`;
 // Turn "Gamakatsu B10S, #1/0–2/0 (or similar)" into a clean shopping search.
-const cleanBuy = q => String(q).replace(/\s*·\s*/g," ").replace(/\((?:optional|or similar|e\.g\.[^)]*|[^)]*substitute[^)]*)\)/gi,"").replace(/\b(e\.g\.|optional|or similar)\b/gi,"").split(/;| or /i)[0].replace(/[,–-]\s*$/,"").replace(/\s+/g," ").trim().slice(0,80);
+// Keeps at least three words: "Curved-shank or bent saltwater hook" stays whole instead of becoming "Curved-shank".
+const cleanBuy = q => { const x=String(q).replace(/\s*·\s*/g," ").replace(/\((?:optional|or similar|e\.g\.[^)]*|[^)]*substitute[^)]*)\)/gi,"").replace(/\b(e\.g\.|optional|or similar)\b/gi,"").replace(/\s+,/g,",").replace(/\s+/g," ").trim(); let a=x.split(/;| or /i)[0].replace(/[,–-]\s*$/,"").trim(); if(a.split(" ").length<3) a=x.split(/;|,/)[0].trim(); return a.slice(0,80); };
 const shopUrl = q => SHOPS[shopKey()].url(shopQuery(cleanBuy(q)));
 // Things the user tapped Buy on. We can't see the store's checkout, so we ask when they come back.
 const pendingBuys = () => S.user ? lsGet("fb_pending_"+S.user.id, []) : [];
