@@ -266,6 +266,7 @@ html.demo header.top .sub::after{content:" \00B7  DEMO";color:var(--sea)}
   <button id="acctBtn">Sign in</button>
 </header>
 <main id="view"></main>
+<p data-amazon-disclosure style="margin:20px auto;padding:0 16px;text-align:center;font-size:14px">As an Amazon Associate I earn from qualifying purchases.</p>
 <nav class="tabs" id="tabs">
   <button data-tab="flies" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20c6-1 10-5 12-12"/><path d="M16 8c2-1 3-3 4-5-2 1-4 2-5 4"/><path d="M8 16c-2-2-3-5-2-9 3 1 5 3 6 6"/><circle cx="17" cy="7" r="1"/></svg>Flies</button>
   <button data-tab="howto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 7h6M9 11h6"/></svg>How-to</button>
@@ -1439,7 +1440,7 @@ const SHOPS = {
   ebay:   { name:"eBay (cheapest incl. shipping)", url:q=>`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&_sop=15` },
 };
 /* ---------- Amazon Associates: one shared config (affiliates.json) for all Tie & Tide sites ---------- */
-const AFF = { amazon_tag:"", amazon_disclosure:"As an Amazon Associate, Tie & Tide earns from qualifying purchases." };
+const AFF = { amazon_tag:"", amazon_disclosure:"As an Amazon Associate I earn from qualifying purchases." };
 fetch("affiliates.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){ Object.assign(AFF,j); if(S.tab==="shop") render(); } }).catch(()=>{});
 function amazonUrl(q, sort){ const u=new URL("https://www.amazon.com/s"); u.searchParams.set("k", q); if(sort) u.searchParams.set("s", sort); if(/^[a-z0-9-]{3,40}-2\d$/i.test(AFF.amazon_tag||"")) u.searchParams.set("tag", AFF.amazon_tag); return u.toString(); }
 const amazonTagged = () => /^[a-z0-9-]{3,40}-2\d$/i.test(AFF.amazon_tag||"");

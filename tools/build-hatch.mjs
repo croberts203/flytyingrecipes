@@ -57,7 +57,7 @@ const shell = ({ title, desc, canon, body, extraHead = "" }) => `<!doctype html>
 <body>
 <header><div class="in"><a class="brand" href="/hatch/"><img src="/icon-192.png" alt="">Hatch Match</a><span class="sp"></span><a class="open" href="/#hatch">Open the app</a></div></header>
 <main>${body}</main>
-<footer>Hatch Match is part of Fly Bench by <a href="https://www.flytyingrecipes.org">Fly Tying Recipes</a> · Tie &amp; Tide · <a href="/hatch/">Bug guide</a> · <a href="/fly/">All recipes</a> · <a href="/howto/">How-to</a> · <a href="/privacy.html">Privacy</a></footer></body></html>`;
+<footer>Hatch Match is part of Fly Bench by <a href="https://www.flytyingrecipes.org">Fly Tying Recipes</a> · Tie &amp; Tide · <a href="/hatch/">Bug guide</a> · <a href="/fly/">All recipes</a> · <a href="/howto/">How-to</a> · <a href="/privacy.html">Privacy</a><p data-amazon-disclosure style="margin:14px auto 0;padding:0 16px;text-align:center;font-size:14px">As an Amazon Associate I earn from qualifying purchases.</p></footer></body></html>`;
 
 // Absolute links so the pages also work when previewed or shared outside the site.
 const write = (rel, html) => { html = html.replace(/(href|src)="\/(?!\/)/g, `$1="${SITE}/`); const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
