@@ -710,12 +710,12 @@ function missingForAmazon(){
   S.inventory.filter(i=>Number(i.quantity) <= Number(i.low_stock_at ?? 0)).forEach(i=>add(matLabel(i.material), { tag:Number(i.quantity)===0?"Out on your bench":"Running low", rank:0 }, { material_id:i.material_id, category:i.material.category }));
   const flies=S.flies||[];
   flies.filter(f=>S.favs?.has(f.id)).forEach(f=>(f.fly_materials||[]).filter(m=>!optionalMat(m) && matStatus(m)==="need").forEach(m=>add(m.material_text, { fly:f.name, rank:1 }, { material_id:m.material_id, category:m.category })));
-  flies.filter(f=>!S.favs?.has(f.id) && missingCount(f)===1).slice(0,40).forEach(f=>(f.fly_materials||[]).filter(m=>!optionalMat(m)).filter(m=>{ const st=matStatus(m); return !(st==="have" || (st==="maybe" && SUBBABLE.has(m.category))); }).forEach(m=>add(m.material_text, { fly:f.name, rank:2 }, { material_id:m.material_id, category:m.category })));
+  flies.filter(f=>!S.favs?.has(f.id) && missingCount(f)===1).slice(0,20).forEach(f=>(f.fly_materials||[]).filter(m=>!optionalMat(m)).filter(m=>{ const st=matStatus(m); return !(st==="have" || (st==="maybe" && SUBBABLE.has(m.category))); }).forEach(m=>add(m.material_text, { fly:f.name, rank:2 }, { material_id:m.material_id, category:m.category })));
   return [...rows.values()].sort((a,b)=>a.rank-b.rank || b.flies.size-a.flies.size).slice(0,60);
 }
 function renderAmazonOrder(){
-  const list=missingForAmazon(), off=S.amazonOff||(S.amazonOff=new Set());
-  const groups=[["Out or low on your bench",0],["For your saved flies",1],["One material away from more flies",2]];
+  const list=missingForAmazon(), off=S.amazonOff||(S.amazonOff=new Set(list.filter(r=>r.rank===2).map(r=>r.key))); // suggestions start unticked
+  const groups=[["Out or low on your bench",0],["For your saved flies",1],["Suggestions: one material away from more flies",2]];
   const rowHtml=r=>{ const why=[...r.why].join(" · "), fl=[...r.flies]; return `<label class="card row" style="padding:10px 12px;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" data-amz="${esc(r.key)}" ${off.has(r.key)?"":"checked"} style="width:auto"><span class="grow"><b>${esc(r.label)}</b><span class="small muted" style="display:block">${esc(why)}${why&&fl.length?" · ":""}${fl.length?"For "+esc(fl.slice(0,3).join(", "))+(fl.length>3?` and ${fl.length-3} more`:""):""}</span></span><a class="btn sm" href="${esc(amazonUrl(shopQuery(r.label)))}" target="_blank" rel="noopener sponsored" data-amzgo="${esc(r.key)}">Amazon ↗</a></label>`; };
   view.innerHTML = `<h2 style="margin:4px 0 6px">Shop</h2>${shopTabs("amazon")}
   ${!S.user?`<div class="card"><h3 style="margin:0 0 6px">Order what you're missing</h3><p class="small" style="margin:0 0 10px">Sign in and add what's on your bench. Fly Bench then lists what you're out of, what your saved flies need and the one material you're missing for flies you can almost tie, each with an Amazon link.</p><button class="btn" id="amzSign">Sign in</button></div>`
