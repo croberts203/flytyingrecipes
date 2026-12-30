@@ -259,6 +259,7 @@ function Main() {
         domStorageEnabled
         javaScriptEnabled
         setSupportMultipleWindows={false}
+        limitsNavigationsToAppBoundDomains={Platform.OS === 'ios'}
         allowFileAccess={false}
         bounces={false}
         textZoom={100}
@@ -279,7 +280,7 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: NAVY },
   web: { flex: 1, backgroundColor: PAPER },
-  loading: { ...StyleSheet.absoluteFillObject, backgroundColor: PAPER, alignItems: 'center', justifyContent: 'center' },
+  loading: { ...StyleSheet.absoluteFill, backgroundColor: PAPER, alignItems: 'center', justifyContent: 'center' },
   offline: { flex: 1, backgroundColor: PAPER, alignItems: 'center', justifyContent: 'center', padding: 32 },
   offTitle: { fontSize: 22, fontWeight: '800', color: NAVY, marginBottom: 8 },
   offText: { fontSize: 16, color: SLATE, textAlign: 'center', marginBottom: 20 },

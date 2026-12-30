@@ -17,7 +17,10 @@
       },
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Fly Bench lets you add photos of your flies, catches and materials.",
-        "NSPhotoLibraryAddUsageDescription": "Fly Bench can save photos of your flies and catches."
+        "NSPhotoLibraryAddUsageDescription": "Fly Bench can save photos of your flies and catches.",
+        "WKAppBoundDomains": [
+          "app.flytyingrecipes.org"
+        ]
       }
     },
     "android": {
@@ -50,7 +53,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Fly Bench uses your location to tag catches in your fish log and to show your state's fishing rules."
+          "locationWhenInUsePermission": "Fly Bench uses your location to tag catches in your fish log and to show your state's fishing rules.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false
         }
       ],
       [

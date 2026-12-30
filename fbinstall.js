@@ -1,6 +1,7 @@
 /* "Put Fly Bench on your home screen" — shown on a second visit (phones only), with iPhone or Android steps.
    Installed apps open full-screen, work offline, and people come back to them far more often. */
 (function () {
+  if (window.FBNative || window.ReactNativeWebView) return; // already in the phone app
   var evt = null, KEY = "fb_install_later";
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); evt = e; });
   window.addEventListener("appinstalled", function () { try { localStorage.setItem(KEY, String(Date.now() + 3650 * 864e5)); } catch (e) { } if (window.Stats) Stats.track("installed"); var c = document.querySelector(".fbinstall"); if (c) c.remove(); });
