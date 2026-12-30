@@ -13,12 +13,18 @@ jobs:
       matrix:
         api: [33, 34, 36]
         app:
-          - { pkg: org.flytyingrecipes.flybench, url: "https://expo.dev/artifacts/eas/nY7zFjkoUNkM2m3VdCz1ucFgcx0IOQN23hO3e6JAizk.apk" }
-          - { pkg: net.fishforecast.app, url: "https://expo.dev/artifacts/eas/JifeTw9q9kpYQ9BHIjtI_jyhVZEFjFhvX1jl8bSCHco.apk" }
+          - { pkg: org.flytyingrecipes.flybench, url: "https://expo.dev/artifacts/eas/YlEt_hquf8vZB09ybzkrUMmDWXKWZb2p7jajDrUhpuw.aab" }
+          - { pkg: net.fishforecast.app, url: "https://expo.dev/artifacts/eas/jEE3JeO5ln11pXfcO8a0yE_r7Ad5QnJQwfN-fiub9xw.aab" }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github }
-      - run: curl -fsSL -o app.apk "${{ matrix.app.url }}" && ls -l app.apk
+      - run: sudo apt-get install -y -q imagemagick >/dev/null
+      - run: |
+          curl -fsSL -o app.aab "${{ matrix.app.url }}"
+          curl -fsSL -o bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -validity 30 -dname CN=t
+          java -jar bt.jar build-apks --bundle=app.aab --output=a.apks --mode=universal --ks=k.jks --ks-pass=pass:android --ks-key-alias=a --key-pass=pass:android
+          unzip -q -o a.apks universal.apk && mv universal.apk app.apk && ls -l app.apk
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -27,8 +33,9 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
+          cores: 4
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096
           script: bash .github/launch.sh ${{ matrix.app.pkg }}
       - uses: actions/upload-artifact@v4
         if: always()
