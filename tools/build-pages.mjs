@@ -129,7 +129,7 @@ for (const f of flies) {
     supply: mats.map(m => ({ "@type": "HowToSupply", name: `${m.part ? m.part + ": " : ""}${m.material_text}` })),
     tool: [{ "@type": "HowToTool", name: "Fly tying vise" }, { "@type": "HowToTool", name: "Bobbin" }, { "@type": "HowToTool", name: "Scissors" }],
     step: steps.map(s => ({ "@type": "HowToStep", position: s.step_no, text: s.instruction, url: `${canon}#step-${s.step_no}` })),
-    ...(f.creator_name ? { author: { "@type": "Person", name: f.creator_name, ...(f.creator_url ? { url: f.creator_url } : {}) } } : {}),
+    ...(GUIDES[f.slug]?.by ? { author: { "@type": "Person", name: GUIDES[f.slug].by } } : f.creator_name ? { author: { "@type": "Person", name: f.creator_name, ...(f.creator_url ? { url: f.creator_url } : {}) } } : {}),
     publisher: { "@type": "Organization", name: "Fly Tying Recipes", url: "https://www.flytyingrecipes.org" }
   }, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Fly recipes", item: `${SITE}/fly/` },
@@ -137,7 +137,7 @@ for (const f of flies) {
   const vid = ytId(f.youtube_url), G = GUIDES[f.slug] || {}, sim = similar(f);
   const yt = vid ? `<div class="card"><h2>Watch it tied</h2><div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden"><iframe src="https://www.youtube-nocookie.com/embed/${esc(vid)}" title="How to tie the ${esc(f.name)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allowfullscreen></iframe></div><p style="margin:8px 0 0"><a href="${esc(f.youtube_url)}" rel="noopener">Open the video on YouTube</a></p></div>` : f.youtube_url ? `<p><a href="${esc(f.youtube_url)}" rel="noopener">▶ Watch it tied on YouTube</a></p>` : "";
   const body = `<div class="crumbs"><a href="/fly/">Fly recipes</a> › ${esc(f.name)}</div>
-<h1>${esc(f.name)}</h1><p class="meta">${esc([f.fly_type, f.difficulty, f.hook_sizes && `Hooks ${f.hook_sizes}`, { salt: "Saltwater", fresh: "Freshwater", both: "Salt and fresh water" }[f.water_type]].filter(Boolean).join(" · "))}${f.creator_name ? ` · Pattern by ${f.creator_url ? `<a href="${esc(f.creator_url)}" rel="noopener">${esc(f.creator_name)}</a>` : esc(f.creator_name)}` : ""}</p>
+<h1>${esc(f.name)}</h1><p class="meta">${esc([f.fly_type, f.difficulty, f.hook_sizes && `Hooks ${f.hook_sizes}`, { salt: "Saltwater", fresh: "Freshwater", both: "Salt and fresh water" }[f.water_type]].filter(Boolean).join(" · "))}${G.by ? ` · Pattern by ${esc(G.by)}` : f.creator_name ? ` · Pattern by ${f.creator_url ? `<a href="${esc(f.creator_url)}" rel="noopener">${esc(f.creator_name)}</a>` : esc(f.creator_name)}` : ""}</p>
 ${p ? `<img class="hero" src="${esc(p.url)}" alt="${esc(f.name)} fly" width="1200" height="675"><p class="credit">${p.credit}</p>` : ""}
 ${sp.length || f.cat !== "other" ? `<div class="tags">${sp.map(s => `<a class="tag" href="/fish/${s.slug}/">${esc(short(s.common_name))}</a>`).join("")}${f.cat !== "other" ? [`<a class="tag" href="${catUrl(f.cat)}">${esc(FC.label(f.cat))}</a>`, ...f.subs.map(x => `<a class="tag" href="${catUrl(f.cat, x)}">${esc(FC.label(f.cat, x))}</a>`)].join("") : ""}</div>` : ""}
 ${f.description ? `<p>${esc(f.description)}</p>` : ""}${G.html || ""}
@@ -194,6 +194,7 @@ write("fly/index.html", shell({ title: "Fly Tying Recipes by Species: Materials 
   body: `<h1>Fly tying recipes</h1><p class="meta">${flies.length} free recipes with materials lists and step-by-step instructions, sorted by the fish they catch.</p>
 <h2 style="font-size:1.1rem">Browse by type</h2><div class="tags">${catLinks.join("")}</div>
 <h2 style="font-size:1.1rem">Browse by fish</h2><div class="tags">${spLinks}</div>
+<h2>Start with these: full guides</h2><p class="meta">The flies people look up most, with color and size charts, a video and the mistakes to avoid.</p><div class="grid">${Object.keys(GUIDES).map(x => flies.find(f => f.slug === x)).filter(Boolean).map(flyCard).join("")}</div>
 <h2>Saltwater flies</h2><div class="grid">${salt.map(flyCard).join("")}</div><h2>Freshwater flies</h2><div class="grid">${fresh.map(flyCard).join("")}</div>${cta(null)}`,
   ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Fly tying recipes", url: `${SITE}/fly/` }] }));
 
