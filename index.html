@@ -2175,6 +2175,7 @@ sb.auth.onAuthStateChange((evt)=>{ if(evt==="SIGNED_OUT") Saved.clear(); if(evt=
   if(hfly){ if(!S.flies) await loadFlies(); const f=S.flies.find(x=>x.id===+hfly[1]); if(f){ openFly(f.id); if(wantTie) tieMode(f); } }
   let seen=true; try{ seen=!!localStorage.getItem("fb_welcomed"); }catch{}
   if(!seen && !DEMO && !hfly && !wantNew && !S.user && !document.querySelector(".sheet")) welcome();
+  window.FBReady = true; window.dispatchEvent(new Event("fb-ready")); // tips (fbtips.js) wait for this, so they never open before the welcome screen
 })();
 </script>
 <script src="fish.js"></script>

@@ -59,6 +59,7 @@
   var pending = null;
   function check() {
     pending = null;
+    if (!window.FBReady) return; // still starting up; the welcome screen may be about to open
     if (window.FBFeatures && !FBFeatures.isOn("tips")) return;
     if (document.querySelector(".welcome, .fxprompt")) return; // the welcome screens, then the "What do you want Fly Bench for?" card, come first
     if (Tour.active() || (/[?&]demo/.test(location.search) && !/[?&]tips/.test(location.search))) return;
@@ -75,6 +76,7 @@
     }, 900);
   }
   new MutationObserver(function () { if (!pending) pending = setTimeout(check, 250); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("fb-ready", check);
   // "Show tips again" in the account sheet
   new MutationObserver(function () {
     var del = document.getElementById("delAcct");
