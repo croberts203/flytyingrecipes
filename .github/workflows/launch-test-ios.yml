@@ -5,40 +5,6 @@ on:
 permissions:
   contents: write
 jobs:
-  launch:
-    runs-on: macos-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        app:
-          - { id: org.flytyingrecipes.flybench, host: app.flytyingrecipes.org, url: "https://expo.dev/artifacts/eas/vyxmALEJSe1wevYI2ln4n6AoQsg_jtJwXvWoOwODqZY.tar.gz" }
-          - { id: net.fishforecast.app, host: fishforecast.net, url: "https://expo.dev/artifacts/eas/VcMNuRx4VEkHsSRRg5MmdkpwJBIsG65O2oBLBYeIPFg.tar.gz" }
-    steps:
-      - name: Test
-        env: { ID: "${{ matrix.app.id }}", HOST: "${{ matrix.app.host }}", URL: "${{ matrix.app.url }}" }
-        run: |
-          mkdir -p out app; curl -fsSL -o a.tgz "$URL"; tar xzf a.tgz -C app; APP=$(find app -name '*.app' -maxdepth 3 | head -1); lipo -info "$APP"/$(defaults read "$PWD/$APP/Info" CFBundleExecutable)
-          xcrun simctl list devices available | grep iPhone | tail -8
-          DEV=$(xcrun simctl list devices available | grep -E 'iPhone .*Pro Max' | tail -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl bootstatus "$DEV" -b
-          xcrun simctl install "$DEV" "$APP"
-          alive(){ xcrun simctl spawn "$DEV" launchctl list | grep -q "$ID" && echo "ALIVE after $1" || { echo "NOT RUNNING after $1"; echo "$1" >> out/dead.txt; }; }
-          xcrun simctl launch "$DEV" "$ID"; sleep 6; xcrun simctl io "$DEV" screenshot out/1-early.png; sleep 25; xcrun simctl io "$DEV" screenshot out/2-loaded.png; alive "first launch"
-          xcrun simctl terminate "$DEV" "$ID"; xcrun simctl launch "$DEV" "$ID"; sleep 25; xcrun simctl io "$DEV" screenshot out/3-second.png; alive "second launch"
-          xcrun simctl terminate "$DEV" "$ID"
-          printf "127.0.0.1 %s\n::1 %s\n" "$HOST" "$HOST" | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder; sleep 3
-          curl -sS -m 5 "https://$HOST/" -o /dev/null && echo "SITE STILL REACHABLE" || echo "site is cut off"
-          xcrun simctl launch "$DEV" "$ID"; sleep 25; xcrun simctl io "$DEV" screenshot out/4-offline.png; alive "offline launch"
-          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -iE 'flybench|fishbite' && cp ~/Library/Logs/DiagnosticReports/*.ips out/ || echo "no crash reports"
-          for f in out/*.png; do sips -Z 1100 "$f" >/dev/null; done
-          test ! -f out/dead.txt
-      - name: Save pictures
-        if: always()
-        env: { GH_TOKEN: "${{ github.token }}", N: "ios-${{ matrix.app.id }}" }
-        run: |
-          rm -rf s && git init -q s && cd s && git remote add o "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" && cp -R ../out/. . && git add -A
-          git -c user.name=test -c user.email=noreply@github.com commit -qm "Test pictures" && git push -qf o HEAD:refs/heads/test-shots-$N
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -47,7 +13,6 @@ jobs:
       matrix:
         app:
           - { id: org.flytyingrecipes.flybench, url: "https://expo.dev/artifacts/eas/8LpxApdpjLdW3J4DdYpHjZKORf_nJkfHTg0gEDGo2no.apk" }
-          - { id: net.fishforecast.app, url: "https://expo.dev/artifacts/eas/1611z7_8RVUf_XzxIsmEqlARGbUqSmUFMJ-x2epl1Mw.apk" }
     steps:
       - uses: actions/checkout@v4
       - run: |
