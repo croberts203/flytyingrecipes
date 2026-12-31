@@ -12,6 +12,8 @@ and a fish log with GPS, photo species ID and Florida (FWC) regulations.
 - Photo species ID and receipt reading need an `ANTHROPIC_API_KEY` secret in Supabase Edge Functions.
 - Regulations summary checked 2026-11-19 against MyFWC.com; always confirm there before keeping a fish.
 
+- **Recipe page extras:** `tools/guides.json` holds hand-written guides for the most searched flies (title, description, sections, related flies). `tools/build-pages.mjs` adds the video, similar flies and these guides to the pages.
+
 ## Hatch Match (freshwater)
 - Photo of the bugs from a river → every nymph/larva identified (`bug-id` edge function, same `ANTHROPIC_API_KEY`), measured on a printed mm grid for hook size,
   with the hatch, how fish react, and Fly Bench flies to tie, adjusted for weather (Open-Meteo), light and water clarity (photo or one question).

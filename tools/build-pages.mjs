@@ -16,6 +16,8 @@ const FC = globalThis.FlyCats;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const slug = s => String(s || "").replace(/ \(.+\)/, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const clip = (s, n = 155) => { s = String(s).trim(); if (s.length <= n) return s; const c = s.slice(0, n - 1); return c.slice(0, c.lastIndexOf(" ")).replace(/[\s,;:.—-]+$/, "") + "…"; };
+const GUIDES = JSON.parse(fs.readFileSync(new URL("./guides.json", import.meta.url), "utf8")); // hand-written extras for the most searched flies
 const short = n => String(n || "").replace(/ \(.+\)/, "");
 
 async function getData() {
@@ -60,6 +62,7 @@ h1{font-size:2.1rem;margin:4px 0 6px}.meta{color:var(--muted);margin:0 0 14px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.tag{background:var(--cream);color:var(--slate);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.88rem;text-decoration:none}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:16px 0}.card h2{font-size:1.25rem;margin:0 0 10px}
 ul.mats{list-style:none;padding:0;margin:0}ul.mats li{padding:8px 0;border-bottom:1px solid var(--line)}ul.mats li:last-child{border:0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 ol.steps{padding-left:22px;margin:0}ol.steps li{margin:0 0 12px;padding-left:4px}ol.steps img{display:block;max-width:100%;border-radius:12px;margin-top:8px}
 .cta{background:var(--navy);color:#fff;border-radius:22px;padding:22px;margin:22px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.cta h2{color:#fff;margin:0 0 4px;font-size:1.25rem}.cta p{margin:0;color:#dfe5ee}
 .btn{display:inline-block;background:var(--cream);color:var(--navy);font-weight:800;text-decoration:none;padding:12px 20px;border-radius:999px}.btn.alt{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
@@ -95,9 +98,23 @@ for (const s of species) s.slug = slug(s.common_name);
 // clean old generated pages so deleted recipes disappear
 for (const f of flies) { f.cat = FC.catOf(f); f.subs = FC.subsOf(f, f.cat); }
 const catUrl = (c, sb) => `/flies/${c}/${sb ? sb + "/" : ""}`;
+// "Similar flies": same name family first, then shared subcategory and fish
+const COMMON = new Set("fly the and of a with black white red olive brown tan green blue purple orange pink yellow gold head bead nymph dry wet streamer midge parachute soft hackle foam crab shrimp minnow bug mini bonefish tarpon redfish bass carp crappie permit snook trout pike steelhead salmon deer hair saltwater swimming floating deep".split(" "));
+const words = n => new Set(slug(n).split("-").filter(w => w.length > 2 && !COMMON.has(w)));
+for (const f of flies) { f.w = words(f.name); f.spset = new Set((f.fly_species || []).map(x => x.species_id)); }
+function similar(f) {
+  const g = GUIDES[f.slug];
+  if (g?.related) return g.related.map(x => flies.find(y => y.slug === x)).filter(Boolean);
+  return flies.filter(x => x !== f).map(x => {
+    let n = 0; for (const w of f.w) if (x.w.has(w)) n += 6;
+    if (x.cat === f.cat) n += 2; for (const k of f.subs) if (x.subs.includes(k)) n += 2;
+    let o = 0; for (const k of f.spset) if (x.spset.has(k)) o++; n += 3 * o / Math.max(1, f.spset.size, x.spset.size);
+    if (x.youtube_url) n += .5; if (x.is_starter) n += .5; return [n, x];
+  }).filter(x => x[0] >= 4).sort((a, b) => b[0] - a[0] || a[1].id - b[1].id).slice(0, 6).map(x => x[1]);
+}
 for (const d of ["fly", "fish", "flies"]) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true });
 
-const urls = [`${SITE}/fly/`];
+const urls = [`${SITE}/fly/`], mod = new Map();
 for (const f of flies) {
   const canon = `${SITE}/fly/${f.slug}/`;
   const sp = (f.fly_species || []).map(x => spById.get(x.species_id)).filter(Boolean);
@@ -105,7 +122,7 @@ for (const f of flies) {
   const steps = [...(f.fly_steps || [])].sort((a, b) => a.step_no - b.step_no);
   const p = photo(f);
   const spNames = sp.map(s => short(s.common_name));
-  const desc = `${f.name} fly tying recipe: ${mats.length} materials and ${steps.length} steps.${spNames.length ? ` A ${String(f.fly_type || "fly").toLowerCase()} for ${spNames.slice(0, 4).join(", ")}.` : ""} ${f.description || ""}`.slice(0, 300).trim();
+  const desc = `${f.name} fly tying recipe: ${mats.length} materials and ${steps.length} steps.${spNames.length ? ` A ${String(f.fly_type || "fly").toLowerCase()} for ${spNames.slice(0, 4).join(", ")}.` : ""} ${f.description || ""}`.trim();
   const ld = [{
     "@context": "https://schema.org", "@type": "HowTo", name: `How to tie the ${f.name}`, description: f.description || desc, url: canon,
     ...(p ? { image: p.url } : {}), dateModified: f.updated_at,
@@ -117,19 +134,21 @@ for (const f of flies) {
   }, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Fly recipes", item: `${SITE}/fly/` },
     { "@type": "ListItem", position: 2, name: f.name, item: canon }] }];
-  const yt = f.youtube_url ? `<p><a href="${esc(f.youtube_url)}" rel="noopener">▶ Watch it tied on YouTube</a></p>` : "";
+  const vid = ytId(f.youtube_url), G = GUIDES[f.slug] || {}, sim = similar(f);
+  const yt = vid ? `<div class="card"><h2>Watch it tied</h2><div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden"><iframe src="https://www.youtube-nocookie.com/embed/${esc(vid)}" title="How to tie the ${esc(f.name)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allowfullscreen></iframe></div><p style="margin:8px 0 0"><a href="${esc(f.youtube_url)}" rel="noopener">Open the video on YouTube</a></p></div>` : f.youtube_url ? `<p><a href="${esc(f.youtube_url)}" rel="noopener">▶ Watch it tied on YouTube</a></p>` : "";
   const body = `<div class="crumbs"><a href="/fly/">Fly recipes</a> › ${esc(f.name)}</div>
 <h1>${esc(f.name)}</h1><p class="meta">${esc([f.fly_type, f.difficulty, f.hook_sizes && `Hooks ${f.hook_sizes}`, { salt: "Saltwater", fresh: "Freshwater", both: "Salt and fresh water" }[f.water_type]].filter(Boolean).join(" · "))}${f.creator_name ? ` · Pattern by ${f.creator_url ? `<a href="${esc(f.creator_url)}" rel="noopener">${esc(f.creator_name)}</a>` : esc(f.creator_name)}` : ""}</p>
 ${p ? `<img class="hero" src="${esc(p.url)}" alt="${esc(f.name)} fly" width="1200" height="675"><p class="credit">${p.credit}</p>` : ""}
 ${sp.length || f.cat !== "other" ? `<div class="tags">${sp.map(s => `<a class="tag" href="/fish/${s.slug}/">${esc(short(s.common_name))}</a>`).join("")}${f.cat !== "other" ? [`<a class="tag" href="${catUrl(f.cat)}">${esc(FC.label(f.cat))}</a>`, ...f.subs.map(x => `<a class="tag" href="${catUrl(f.cat, x)}">${esc(FC.label(f.cat, x))}</a>`)].join("") : ""}</div>` : ""}
-${f.description ? `<p>${esc(f.description)}</p>` : ""}${yt}
+${f.description ? `<p>${esc(f.description)}</p>` : ""}${G.html || ""}
 ${f.imitates || f.hatch ? `<div class="card"><h2>Hatch &amp; entomology</h2>${f.imitates ? `<p style="margin:0 0 6px"><b>Imitates:</b> ${esc(f.imitates)}</p>` : ""}${f.hatch ? `<p style="margin:0"><b>When:</b> ${esc(f.hatch)}</p>` : ""}</div>` : ""}
 ${f.fishing_tips ? `<div class="card"><h2>How to fish it</h2><p style="margin:0">${esc(f.fishing_tips)}</p></div>` : ""}
 <div class="card"><h2>Materials</h2><ul class="mats">${mats.map(m => `<li>${m.part ? `<b>${esc(m.part)}:</b> ` : ""}${esc(m.material_text)}</li>`).join("")}</ul></div>
-<div class="card"><h2>Step by step</h2><ol class="steps">${steps.map(s => `<li id="step-${s.step_no}">${esc(s.instruction)}${s.photo_path ? `<img src="${esc(storage(s.photo_path))}" alt="Step ${s.step_no}" loading="lazy">` : ""}${s.youtube_url ? ` <a href="${esc(s.youtube_url)}" rel="noopener">▶ Watch this step</a>` : ""}</li>`).join("")}</ol></div>
+<div class="card"><h2>Step by step</h2><ol class="steps">${steps.map(s => `<li id="step-${s.step_no}">${esc(s.instruction)}${s.photo_path ? `<img src="${esc(storage(s.photo_path))}" alt="Step ${s.step_no}" loading="lazy">` : ""}${s.youtube_url ? ` <a href="${esc(s.youtube_url)}" rel="noopener">▶ Watch this step</a>` : ""}</li>`).join("")}</ol></div>${yt}${G.after || ""}
+${sim.length ? `<h2>${esc(G.relatedTitle || "Similar flies")}</h2><div class="grid">${sim.map(flyCard).join("")}</div>` : ""}
 ${cta(f)}${sp[0] ? fcLink(sp[0]) : ""}`;
-  write(`fly/${f.slug}/index.html`, shell({ title: `${f.name} Fly Tying Recipe: Materials and Steps | Fly Bench`, desc, canon, img: p?.url, body, ld }));
-  urls.push(canon);
+  write(`fly/${f.slug}/index.html`, shell({ title: G.title || (f.name.length > 22 ? `${f.name}: Fly Tying Recipe and Steps` : `${f.name} Fly Tying Recipe: Materials and Steps`), desc: G.desc || clip(desc), canon, img: p?.url, body, ld }));
+  urls.push(canon); mod.set(canon, String(f.updated_at || "").slice(0, 10));
 }
 
 // species pages
@@ -205,7 +224,6 @@ if (HT.length) {
 // Hatch Match pages come from tools/build-hatch.mjs; run it first so its URLs land in the sitemap.
 try { urls.push(...JSON.parse(fs.readFileSync(path.join(ROOT, "hatch", "urls.json"), "utf8"))); } catch {}
 
-const today = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[`${SITE}/`, ...urls].map(u => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[`${SITE}/`, ...urls].map(u => `<url><loc>${u}</loc>${mod.get(u) ? `<lastmod>${mod.get(u)}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /mobile/\nDisallow: /tools/\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Built ${flies.length} recipe pages, ${urls.length - flies.length - 1} species pages.`);
