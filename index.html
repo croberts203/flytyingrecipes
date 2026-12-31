@@ -407,15 +407,39 @@ async function callFn(name, body){
 }
 
 /* ---------------- data loading ---------------- */
+// Recipes, fish and rules saved on this device, so Fly Bench works at the bench with no signal.
+// Holds only what this person could already see. Cleared on sign-out, then saved again as a visitor would see it.
+const Saved = {
+  open(){ return new Promise((ok,no)=>{ if(!window.indexedDB) return no(new Error("no indexedDB")); const r=indexedDB.open("flybench",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); },
+  async run(mode, fn){ const db=await this.open(); try{ return await new Promise((ok,no)=>{ const t=db.transaction("kv",mode), q=fn(t.objectStore("kv")); t.oncomplete=()=>ok(q.result); t.onerror=t.onabort=()=>no(t.error); }); } finally { db.close(); } },
+  async get(k){ if(DEMO) return null; try{ return await this.run("readonly", s=>s.get(k)) || null; }catch{ return null; } },
+  async put(k,v){ if(DEMO) return; try{ await this.run("readwrite", s=>s.put(v,k)); }catch(e){ console.warn("save for offline", e); } },
+  async clear(){ try{ await this.run("readwrite", s=>s.clear()); }catch{} },
+};
+window.addEventListener("online", async()=>{ // signal is back: swap the saved copy for the live one, but never under an open form
+  if(!S.fromSaved || document.querySelector(".sheet,.tie,.welcome")) return;
+  await loadBase(); await loadFlies(); if(!S.fromSaved && !document.querySelector(".sheet,.tie")) render();
+});
 async function loadBase(){
-  const [{ data: sp }, { data: rg }] = await Promise.all([
+  const off = navigator.onLine===false ? await Saved.get("base") : null; // known to be offline: don't wait on retries
+  S.baseSaved = !!off;
+  const [{ data: sp }, { data: rg }] = off ? [{ data: off.sp }, { data: off.rg }] : await Promise.all([
     sb.from("species").select("*").order("sort_order"),
     sb.from("regulations").select("*"),
   ]);
-  S.species = sp || [];
-  S.regs = {}; (rg||[]).forEach(r => (S.regs[r.species_id] ||= []).push(r));
+  let base = { sp, rg };
+  if(off){} else if(sp?.length && rg) Saved.put("base", base); else { const old = await Saved.get("base"); if(old){ S.baseSaved = true; base = { sp: sp?.length?sp:old.sp, rg: rg||old.rg }; } }
+  S.species = base.sp || [];
+  S.regs = {}; (base.rg||[]).forEach(r => (S.regs[r.species_id] ||= []).push(r));
+}
+async function useSavedFlies(){
+  const old = await Saved.get("flies"); if(!old?.flies?.length) return false;
+  S.flies = old.flies.filter(f=>f.is_public || f.is_starter || (S.user && f.author_id===S.user.id));
+  S.hidden ||= new Set(); S.fromSaved = true; if(POP===null) POP=[];
+  toast("No connection. Showing the recipes saved on this device.", 4000); return true;
 }
 async function loadFlies(){
+  if((navigator.onLine===false || S.baseSaved) && await useSavedFlies()) return;
   // The server returns at most 1,000 rows per request, so read the library in pages.
   const PAGE = 1000; let data = [], error = null;
   for(let from = 0; ; from += PAGE){
@@ -427,10 +451,15 @@ async function loadFlies(){
     data = data.concat(r.data || []);
     if(!r.data || r.data.length < PAGE) break;
   }
-  if(error){ console.error(error); toast("Couldn't load flies"); S.flies=[]; return; }
+  if(error){
+    console.error(error); if(await useSavedFlies()) return;
+    toast("Couldn't load flies"); S.flies=[]; return;
+  }
   S.hidden = new Set();
   if(S.user){ const { data: h } = await sb.from("hidden_authors").select("author_id"); (h||[]).forEach(x=>S.hidden.add(x.author_id)); }
   S.flies = data.filter(f => !S.hidden.has(f.author_id));
+  if(S.fromSaved){ S.fromSaved=false; POP=null; }
+  Saved.put("flies", { flies:S.flies, at:Date.now() });
   if(POP===null) await loadPopular();
 }
 async function loadInventory(){
@@ -2123,7 +2152,7 @@ async function renderSpecies(){
 }
 
 /* ---------------- boot ---------------- */
-sb.auth.onAuthStateChange((evt)=>{ if(evt==="SIGNED_IN"||evt==="SIGNED_OUT") afterAuth(); if(evt==="PASSWORD_RECOVERY"){ const p=prompt("Enter a new password"); if(p) sb.auth.updateUser({password:p}).then(()=>toast("Password updated")); } });
+sb.auth.onAuthStateChange((evt)=>{ if(evt==="SIGNED_OUT") Saved.clear(); if(evt==="SIGNED_IN"||evt==="SIGNED_OUT") afterAuth(); if(evt==="PASSWORD_RECOVERY"){ const p=prompt("Enter a new password"); if(p) sb.auth.updateUser({password:p}).then(()=>toast("Password updated")); } });
 (async()=>{
   view.innerHTML=`<div class="empty"><span class="spinner"></span></div>`;
   await Promise.all([refreshUser(), loadBase()]);

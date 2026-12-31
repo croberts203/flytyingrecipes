@@ -70,7 +70,9 @@
     if (visible(".sheet #tieF")) return Tour.later("fb.fly", T.fly, { delay: 500 });
     if (document.querySelector(".sheet")) return; // some other form is open
     var t = tab();
-    if (t && T[t] && document.querySelector("#view") && !document.querySelector("#view .empty .spinner")) Tour.later("fb." + t, T[t], { delay: 900 });
+    if (t && T[t] && document.querySelector("#view") && !document.querySelector("#view .empty .spinner")) setTimeout(function () { // the welcome screen or a form may have opened meanwhile
+      if (!document.querySelector(".welcome, .fxprompt, .sheet") && tab() === t) Tour.run("fb." + t, T[t]);
+    }, 900);
   }
   new MutationObserver(function () { if (!pending) pending = setTimeout(check, 250); }).observe(document.body, { childList: true, subtree: true });
   // "Show tips again" in the account sheet
