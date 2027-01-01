@@ -2,6 +2,7 @@
 //   node tools/build-pages.mjs            -> fetches live data (publishable key, public rows only)
 //   node tools/build-pages.mjs data.json  -> uses a saved copy (for testing)
 // Writes (run tools/build-hatch.mjs first for the /hatch/ pages): fly/index.html, fly/<slug>/index.html, fish/<slug>/index.html, howto/, sitemap.xml, robots.txt
+import * as SHOP from "./shop-links.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -62,6 +63,7 @@ h1{font-size:2.1rem;margin:4px 0 6px}.meta{color:var(--muted);margin:0 0 14px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.tag{background:var(--cream);color:var(--slate);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.88rem;text-decoration:none}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:16px 0}.card h2{font-size:1.25rem;margin:0 0 10px}
 ul.mats{list-style:none;padding:0;margin:0}ul.mats li{padding:8px 0;border-bottom:1px solid var(--line)}ul.mats li:last-child{border:0}
+${SHOP.CSS}
 table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 ol.steps{padding-left:22px;margin:0}ol.steps li{margin:0 0 12px;padding-left:4px}ol.steps img{display:block;max-width:100%;border-radius:12px;margin-top:8px}
 .cta{background:var(--navy);color:#fff;border-radius:22px;padding:22px;margin:22px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.cta h2{color:#fff;margin:0 0 4px;font-size:1.25rem}.cta p{margin:0;color:#dfe5ee}
@@ -143,8 +145,8 @@ ${sp.length || f.cat !== "other" ? `<div class="tags">${sp.map(s => `<a class="t
 ${f.description ? `<p>${esc(f.description)}</p>` : ""}${G.html || ""}
 ${f.imitates || f.hatch ? `<div class="card"><h2>Hatch &amp; entomology</h2>${f.imitates ? `<p style="margin:0 0 6px"><b>Imitates:</b> ${esc(f.imitates)}</p>` : ""}${f.hatch ? `<p style="margin:0"><b>When:</b> ${esc(f.hatch)}</p>` : ""}</div>` : ""}
 ${f.fishing_tips ? `<div class="card"><h2>How to fish it</h2><p style="margin:0">${esc(f.fishing_tips)}</p></div>` : ""}
-<div class="card"><h2>Materials</h2><ul class="mats">${mats.map(m => `<li>${m.part ? `<b>${esc(m.part)}:</b> ` : ""}${esc(m.material_text)}</li>`).join("")}</ul></div>
-<div class="card"><h2>Step by step</h2><ol class="steps">${steps.map(s => `<li id="step-${s.step_no}">${esc(s.instruction)}${s.photo_path ? `<img src="${esc(storage(s.photo_path))}" alt="Step ${s.step_no}" loading="lazy">` : ""}${s.youtube_url ? ` <a href="${esc(s.youtube_url)}" rel="noopener">▶ Watch this step</a>` : ""}</li>`).join("")}</ol></div>${yt}${G.after || ""}
+<div class="card"><h2>Materials</h2>${SHOP.NOTE}<ul class="mats">${mats.map(m => `<li><span class="mt">${m.part ? `<b>${esc(m.part)}:</b> ` : ""}${esc(m.material_text)}</span>${SHOP.buyLinks(m.part, m.material_text)}</li>`).join("")}</ul></div>
+<div class="card"><h2>Step by step</h2><ol class="steps">${steps.map(s => `<li id="step-${s.step_no}">${esc(s.instruction)}${s.photo_path ? `<img src="${esc(storage(s.photo_path))}" alt="Step ${s.step_no}" loading="lazy">` : ""}${s.youtube_url ? ` <a href="${esc(s.youtube_url)}" rel="noopener">▶ Watch this step</a>` : ""}</li>`).join("")}</ol></div>${SHOP.TOOLCARD}${yt}${G.after || ""}
 ${sim.length ? `<h2>${esc(G.relatedTitle || "Similar flies")}</h2><div class="grid">${sim.map(flyCard).join("")}</div>` : ""}
 ${cta(f)}${sp[0] ? fcLink(sp[0]) : ""}`;
   write(`fly/${f.slug}/index.html`, shell({ title: G.title || (f.name.length > 22 ? `${f.name}: Fly Tying Recipe and Steps` : `${f.name} Fly Tying Recipe: Materials and Steps`), desc: G.desc || clip(desc), canon, img: p?.url, body, ld }));
